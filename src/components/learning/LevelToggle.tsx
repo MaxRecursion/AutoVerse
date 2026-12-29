@@ -4,9 +4,10 @@ import { withViewTransition } from '@/lib/viewTransition'
 import { usePreferences } from '@/stores/preferences'
 
 /**
- * Beginner / Technical switch. A global preference (persisted locally), so it
+ * Simple / Technical switch. A global preference (persisted locally), so it
  * applies across lessons and labs; lesson pages keep the reader's place when it
- * changes (see useLevelScrollAnchor).
+ * changes (see useLevelScrollAnchor). "Simple" is stored as `beginner`, the key
+ * lessons and saved preferences use; on screen, "Beginner" is a lesson's difficulty.
  */
 export function LevelToggle({ className }: { className?: string }) {
   const level = usePreferences((p) => p.level)
@@ -19,7 +20,7 @@ export function LevelToggle({ className }: { className?: string }) {
       aria-label="Explanation level"
       className={className}
       options={[
-        { value: 'beginner', label: 'Beginner' },
+        { value: 'beginner', label: 'Simple' },
         { value: 'technical', label: 'Technical' },
       ]}
     />

@@ -363,7 +363,7 @@ describe('AI agent files', () => {
     const md = topicMarkdown(t1, ctx)
     expect(md.startsWith('# Spark <Ignition>')).toBe(true)
     expect(md).toContain('## The idea, in plain language')
-    expect(md).toContain('## The engineering explanation\n\nTechnical.')
+    expect(md).toContain('## The technical explanation\n\nTechnical.')
     expect(md).toContain('1. **Charge.** Plain words. *In engineering terms:* Engineering words.')
     expect(md).toContain('- **Ignition advance**: Firing the spark before top dead centre. (`θ = ωt`)')
     expect(md).toContain('### Why is the spark timed early?')

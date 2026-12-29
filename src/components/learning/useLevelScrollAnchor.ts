@@ -28,7 +28,7 @@ export function findReadingAnchor(root: ParentNode, line = STICKY_OFFSET): Ancho
 }
 
 /**
- * Switching Beginner ↔ Technical swaps text of different lengths above and
+ * Switching Simple ↔ Technical swaps text of different lengths above and
  * below the reader. Native CSS scroll anchoring is unreliable (absent on iOS
  * Safari), so we measure the reading anchor just before the level changes and
  * restore its on-screen position right after React commits the new text.

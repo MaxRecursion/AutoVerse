@@ -132,7 +132,7 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
   const deeperCandidates: (DeeperPanel | false)[] = [
     {
       id: 'other-level',
-      title: level === 'beginner' ? 'The engineering explanation' : 'The plain-language version',
+      title: level === 'beginner' ? 'The technical explanation' : 'The simple explanation',
       content: (
         <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-steel-300">
           {paragraphs(otherLevel).map((p, i) => (

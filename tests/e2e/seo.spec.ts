@@ -60,7 +60,7 @@ test.describe('as a crawler sees it (raw HTML, no JavaScript)', () => {
 
   test('a lesson carries both explanation levels, its steps and links to related lessons in the HTML', async ({ request }) => {
     const html = await (await request.get('/topics/four-stroke-cycle')).text()
-    expect(html).toContain('The engineering explanation')
+    expect(html).toContain('The technical explanation')
     expect(html).toContain('Step by step')
     expect(html).toMatch(/href="\/topics\/pistons-and-crankshaft"/)
     expect(html).toContain('Nikolaus Otto') // the engineer story is in the page, collapsed

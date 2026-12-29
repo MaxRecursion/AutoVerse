@@ -246,13 +246,13 @@ function useActions(onSelect: (href: string) => void, onTour: () => void): Actio
       },
       {
         id: 'action:level',
-        label: `Switch to ${other} explanations`,
+        label: other === 'technical' ? 'Switch to technical explanations' : 'Switch to simple explanations',
         keywords: 'level explanation detail depth basic beginner tech technical advanced simple',
         icon: Gauge,
         run: () => {
           usePreferences.getState().setLevel(other)
           onSelect('')
-          toast({ title: other === 'technical' ? 'Technical explanations on' : 'Beginner explanations on', duration: 3000 })
+          toast({ title: other === 'technical' ? 'Technical explanations on' : 'Simple explanations on', duration: 3000 })
         },
       },
       { id: 'action:tour', label: 'Take the tour', keywords: 'help guide introduction how to use', icon: CircleHelp, run: onTour },

@@ -121,10 +121,10 @@ describe('LessonTemplate', () => {
   it('keeps both explanation levels in the page: the other one is a Go deeper panel', () => {
     renderLesson()
     const deeper = within(screen.getByRole('region', { name: 'Go deeper' }))
-    expect(deeper.getByText('The engineering explanation')).toBeInTheDocument()
+    expect(deeper.getByText('The technical explanation')).toBeInTheDocument()
     expect(deeper.getByText('Technical intro paragraph with thermodynamic detail.')).toBeInTheDocument()
     act(() => usePreferences.getState().setLevel('technical'))
-    expect(deeper.getByText('The plain-language version')).toBeInTheDocument()
+    expect(deeper.getByText('The simple explanation')).toBeInTheDocument()
     expect(deeper.getByText('Beginner intro paragraph one.')).toBeInTheDocument()
   })
 
@@ -303,7 +303,8 @@ describe('LessonTemplate', () => {
       const user = userEvent.setup()
       renderLesson()
       expect(useProgress.getState().lessons[id]?.deeper).toBeUndefined()
-      await user.click(screen.getByRole('radio', { name: /^tech/i }))
+      expect(screen.getByRole('radio', { name: 'Simple' })).toBeChecked()
+      await user.click(screen.getByRole('radio', { name: 'Technical' }))
       expect(useProgress.getState().lessons[id]?.deeper).toBe(true)
       expect(railButton(/Go deeper/)).toHaveAccessibleName(/done/)
     })

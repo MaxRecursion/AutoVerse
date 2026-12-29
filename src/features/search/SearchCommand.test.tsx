@@ -117,6 +117,7 @@ describe('SearchCommand', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await user.keyboard('{Control>}k{/Control}')
+    expect(screen.getByRole('option', { name: 'Switch to simple explanations' })).toBeInTheDocument()
     await user.keyboard('glosary{Enter}')
     expect(router.state.location.pathname).toBe('/glossary')
   })

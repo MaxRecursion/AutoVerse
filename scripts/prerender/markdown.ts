@@ -36,7 +36,7 @@ export function topicMarkdown(t: Topic, ctx: MarkdownContext): string {
   )
   if (t.learningObjectives.length) out.push('## What you will learn', '', ...t.learningObjectives.map((o) => `- ${o}`), '')
   out.push('## The idea, in plain language', '', t.beginnerExplanation.trim(), '')
-  out.push('## The engineering explanation', '', t.technicalExplanation.trim(), '')
+  out.push('## The technical explanation', '', t.technicalExplanation.trim(), '')
   if (t.steps.length) {
     out.push('## Step by step', '')
     t.steps.forEach((s, i) => out.push(`${i + 1}. **${s.title}.** ${oneLine(s.beginner)} *In engineering terms:* ${oneLine(s.technical)}`))
@@ -76,7 +76,7 @@ export function buildLlmsTxt(ctx: MarkdownContext): string {
   const out: string[] = ['# AutoVerse', '', `> ${INTRO}`, '']
   out.push('Made by [Akshay Kulkarni](https://maxrecursion.dev).', '')
   out.push(
-    'Every lesson is original writing with a beginner explanation, an engineering explanation, steps, key concepts, common misconceptions and common questions. Each has a plain Markdown version (linked below). Values shown in the interactive labs are illustrative teaching values, not data for a specific vehicle.',
+    'Every lesson is original writing with a simple explanation, a technical explanation, steps, key concepts, common misconceptions and common questions. Each has a plain Markdown version (linked below). Values shown in the interactive labs are illustrative teaching values, not data for a specific vehicle.',
     '',
   )
   for (const c of [...ctx.categories].sort((a, b) => a.order - b.order)) {

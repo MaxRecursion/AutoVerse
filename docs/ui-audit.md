@@ -57,7 +57,7 @@ Each was checked in rendered screens at the five widths and by the tests in sect
 | High | The same fact was repeated (stroke, course progress, next lesson) | Readers compare copies to see if they differ | One place per screen |
 | Medium | A box around almost everything, often inside another | Everything looked equally important, and phones lost width to padding | Spacing and headings first, then dividers; cards only for units of their own |
 | Medium | Uppercase monospaced kickers above headings (296) | They cost a line and repeated the heading | Removed; `.eyebrow` is now `.label`, used only to name a control or value |
-| Medium | Several words for one thing: path, route, course; category, system; mission, laboratory, lab | Learners had to work out whether they differed | System, course, lesson, lab, complete |
+| Medium | Several words for one thing: path, route, course; category, system; mission, laboratory, lab; "Beginner" for both a lesson's difficulty and an explanation level | Learners had to work out whether they differed | System, course, lesson, lab, complete; the levels are Simple and Technical |
 | Medium | Lesson outline panel was cut off at the top when it opened upward | The stage list could not be read | It is limited to the space available and scrolls |
 | Medium | In a lesson, the 3D scene scrolled away beside a much taller explanation | Stroke buttons changed a model that was out of view | The scene stays in view beside the text |
 | Low | Badges on normal states, glows, gradients, pulsing dots, blueprint grid behind diagrams and text | Attention drawn to nothing | Removed; the grid stays behind 3D scenes and lab drawings |
@@ -89,9 +89,11 @@ Each was checked in rendered screens at the five widths and by the tests in sect
 | Sound Lab | Bend the V: bank angle and crankpins | Change the V |
 | Sound Lab | Experiment · not production | Differs from production |
 | Sound Lab | Go inside the sound | Learn more |
-| Explanation level on phones | Basic / Tech | Beginner / Technical |
+| Explanation level | Beginner / Technical (Basic / Tech on phones) | Simple / Technical |
 | 3D loading | Five different messages | Loading 3D model… |
 | Page not found | Nothing is mounted at … | Page not found, with a search for the words in the address |
+
+The explanation levels were renamed after the screenshots below were taken, so those still show "Beginner" on the switch.
 
 ## 5. Components simplified, merged and reused
 
@@ -147,8 +149,7 @@ About 1,500 fewer lines in `src`. Removed: `LearningJourney` and its test, `tota
 
 1. **"Laboratory" in lab titles.** Everything else says "lab". The titles also feed search results and share images, so renaming them affects search.
 2. **First action on Home.** The product guidance makes the Sound Lab the main invitation. If the goal is course completion, "Start learning" should be the filled button.
-3. **"Beginner" has two meanings:** a lesson's difficulty and the explanation level. "Simple / Technical" for the level would separate them.
-4. **Six link colours in the header.** They are an established part of the brand and were kept. One colour with an underline for the current page would be calmer.
-5. **Two progress figures.** The header counts all 34 lessons, the outline counts the chosen course.
-6. **Length of a lesson.** About 8,800px at 1440 even after this pass. Splitting the stages into tabs would be a redesign.
-7. **Glossary on phones.** Still 28,500px, because every definition is shown. Collapsing by letter would shorten it but hide definitions.
+3. **Six link colours in the header.** They are an established part of the brand and were kept. One colour with an underline for the current page would be calmer.
+4. **Two progress figures.** The header counts all 34 lessons, the outline counts the chosen course.
+5. **Length of a lesson.** About 8,800px at 1440 even after this pass. Splitting the stages into tabs would be a redesign.
+6. **Glossary on phones.** Still 28,500px, because every definition is shown. Collapsing by letter would shorten it but hide definitions.
