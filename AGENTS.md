@@ -36,7 +36,7 @@ Every public page is rendered to HTML at build time from `src/app/routes.tsx` (`
 
 ## Interface Components
 
-Controls use the tactile utilities in `src/styles/globals.css` (`tactile`, `track`, `glass`, `shimmer`, `hit-area`) and `Segmented` for single-choice toggles. When adapting a component from another library (Watermelon UI is MIT), rebuild it on our Radix parts and tokens rather than installing it: no new runtime dependency, no `window` during render, a key and a button for every gesture, `aria-live` where text alone would not say what changed, reduced motion respected, unique `layoutId`s via `useId()`, and a header comment plus a row in `THIRD_PARTY_NOTICES.md`. A new file named like an existing one but for its case (`gettingStarted.ts` beside `GettingStarted.tsx`) breaks imports on case-insensitive filesystems: pick a different name.
+Controls use the tactile utilities in `src/styles/globals.css` (`tactile`, `track`, `glass`, `hit-area`) and `Segmented` for single-choice toggles. When adapting a component from another library (Watermelon UI is MIT), rebuild it on our Radix parts and tokens rather than installing it: no new runtime dependency, no `window` during render, a key and a button for every gesture, `aria-live` where text alone would not say what changed, reduced motion respected, unique `layoutId`s via `useId()`, and a header comment plus a row in `THIRD_PARTY_NOTICES.md`. A new file named like an existing one but for its case (`gettingStarted.ts` beside `GettingStarted.tsx`) breaks imports on case-insensitive filesystems: pick a different name.
 
 ## Content and Learning Flow
 

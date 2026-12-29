@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { Check } from 'lucide-react'
 import { Link } from 'react-router'
 import { completeLesson } from '@/features/progress/actions'
 import { useCourseNextUp } from '@/features/course-navigation/useCourseNextUp'
@@ -34,8 +33,6 @@ import { useLevelScrollAnchor } from './useLevelScrollAnchor'
 interface SectionDef {
   id: string
   title: string
-  /** Lesson stage label shown beside the section number. */
-  stage?: string
   description?: ReactNode
   wide?: boolean
   content: ReactNode
@@ -46,7 +43,7 @@ const isPresent = <T,>(x: T | undefined): x is T => x !== undefined
 /**
  * The lesson page body for one topic, taught in stages:
  * Overview → See it work → Go deeper → Check → Story. Sections without
- * content are hidden (numbering stays continuous). When the topic names a
+ * content are hidden. When the topic names a
  * registered lab, the lab store is created here so the steps, component cards
  * and flow diagram can drive — and follow — the 3D animation, and so lab
  * activity can count towards the "See it work" stage.
@@ -136,7 +133,6 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     {
       id: 'other-level',
       title: level === 'beginner' ? 'The engineering explanation' : 'The plain-language version',
-      count: paragraphs(otherLevel).length,
       content: (
         <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-steel-300">
           {paragraphs(otherLevel).map((p, i) => (
@@ -148,20 +144,17 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     topic.keyConcepts.length > 0 && {
       id: 'concepts',
       title: 'Key concepts',
-      count: topic.keyConcepts.length,
       content: <KeyConcepts concepts={topic.keyConcepts} />,
       defaultOpen: level === 'technical',
     },
     topic.misconceptions.length > 0 && {
       id: 'misconceptions',
       title: 'Common misconceptions',
-      count: topic.misconceptions.length,
       content: <Misconceptions items={topic.misconceptions} />,
     },
     topic.practicalExamples.length > 0 && {
       id: 'examples',
       title: 'In the real world',
-      count: topic.practicalExamples.length,
       content: <PracticalExamples items={topic.practicalExamples} />,
     },
   ]
@@ -172,9 +165,7 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
   const sections: (SectionDef | false)[] = [
     {
       id: 'introduction',
-      stage: 'Overview',
       title: 'The idea',
-      description: level === 'beginner' ? 'Beginner explanation — switch to Technical for the engineering detail.' : 'Technical explanation.',
       content: (
         <div className="flex flex-col gap-4 text-[17px] leading-[1.7] text-steel-300">
           {introParagraphs.map((p, i) => (
@@ -188,13 +179,11 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     },
     topic.learningObjectives.length > 0 && {
       id: 'objectives',
-      stage: 'Overview',
       title: 'What you will learn',
       content: (
-        <ul className="grid gap-2">
+        <ul className="grid list-disc gap-2 pl-5 marker:text-steel-500">
           {topic.learningObjectives.map((o) => (
-            <li key={o} className="flex gap-3 text-[15px] leading-relaxed text-steel-300">
-              <Check aria-hidden className="mt-1 size-4 shrink-0 text-cyan" />
+            <li key={o} className="text-[15px] leading-relaxed text-steel-300">
               {o}
             </li>
           ))}
@@ -204,7 +193,6 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     lab && store
       ? {
           id: 'scene',
-          stage: 'See it work',
           title: 'Try it yourself',
           wide: true,
           description: (
@@ -221,12 +209,10 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
             </div>
           ),
         }
-      : !!flowDiagram && { id: 'diagram', stage: 'See it work', title: 'How it flows', wide: true, content: flowDiagram },
+      : !!flowDiagram && { id: 'diagram', title: 'How it flows', wide: true, content: flowDiagram },
     topic.steps.length > 0 && {
       id: 'steps',
-      stage: 'See it work',
       title: 'Step by step',
-      description: store ? 'Use “Show in 3D” to jump the animation to a step; the step currently playing is highlighted.' : 'Read each step in order.',
       content: (
         <LessonSteps
           steps={topic.steps}
@@ -240,25 +226,20 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     },
     components.length > 0 && {
       id: 'components',
-      stage: 'See it work',
       title: 'Key components',
-      description: store ? 'Select a part to highlight it in the 3D scene.' : 'Select a part for more detail.',
+      description: store ? 'Select a part to highlight it in the 3D lab.' : 'Select a part for more detail.',
       wide: true,
       content: <LessonComponents components={components} store={store} onLocate={revealScene} />,
     },
-    !!store && !!flowDiagram && { id: 'flow', stage: 'See it work', title: 'How it flows', wide: true, content: flowDiagram },
+    !!store && !!flowDiagram && { id: 'flow', title: 'How it flows', wide: true, content: flowDiagram },
     deeperPanels.length > 0 && {
       id: 'deeper',
-      stage: 'Go deeper',
       title: 'Go deeper',
-      description: 'Optional. Open a panel for the engineering detail — or switch to Technical above.',
       content: <LessonDeeper panels={deeperPanels} onOpen={() => signal(topic.id, 'deeper')} />,
     },
     topic.faq.length > 0 && {
       id: 'questions',
-      stage: 'Go deeper',
       title: 'Common questions',
-      description: 'Short answers to the questions people most often ask about this topic.',
       content: (
         <div className="flex flex-col gap-5">
           {topic.faq.map((q) => (
@@ -272,16 +253,12 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
     },
     topic.quiz.length > 0 && {
       id: 'quiz',
-      stage: 'Check',
       title: 'Check your understanding',
-      description: `${topic.quiz.length} question${topic.quiz.length === 1 ? '' : 's'}. Your best score is saved in this browser.`,
       content: <LessonQuiz topicId={topic.id} questions={topic.quiz} />,
     },
     pioneers.length > 0 && {
       id: 'story',
-      stage: 'Story',
       title: 'The story behind it',
-      description: 'Who worked this out, and what they were up against. Optional.',
       content: <LessonStory pioneers={pioneers} topicId={topic.id} onOpened={() => signal(topic.id, 'story')} />,
     },
     (prerequisites.length > 0 || related.length > 0) && {
@@ -296,7 +273,7 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
 
   return (
     <div ref={rootRef}>
-      <div className="mx-auto max-w-6xl px-4 pb-6 pt-6 sm:px-6 lg:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pb-4 pt-5 sm:px-6 lg:pt-6">
         <LessonHeader topic={topic} category={category} interactive={!!lab} />
         <div className="mt-5">
           <LessonJourney
@@ -321,16 +298,16 @@ export function LessonTemplate({ topic }: { topic: Topic }) {
       />
 
       <article className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-10 sm:px-6">
-        {visible.map((s, i) =>
+        {visible.map((s) =>
           s.id === 'sources' ? (
             <div key={s.id} className="flex flex-col gap-14">
               <LessonFinish topic={topic} stages={stages} summary={summary} complete={complete} next={nextUp} onFinish={() => completeLesson(topic.id)} />
-              <LessonSection id={s.id} index={i + 1} title={s.title} description={s.description} wide={s.wide}>
+              <LessonSection id={s.id} title={s.title} description={s.description} wide={s.wide}>
                 {s.content}
               </LessonSection>
             </div>
           ) : (
-            <LessonSection key={s.id} id={s.id} index={i + 1} stage={s.stage} title={s.title} description={s.description} wide={s.wide}>
+            <LessonSection key={s.id} id={s.id} title={s.title} description={s.description} wide={s.wide}>
               {s.content}
             </LessonSection>
           ),

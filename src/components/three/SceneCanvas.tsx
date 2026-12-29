@@ -33,12 +33,6 @@ export interface SceneCanvasProps {
    */
   controls?: 'orbit' | 'none'
   /**
-   * Text of the in-scene loading overlay, shown until the scene has rendered
-   * its first frames (and while drei loaders report progress). Default
-   * "Preparing 3D scene…".
-   */
-  loadingLabel?: string
-  /**
    * Optional extra readiness signal (e.g. a model placed by the scene). While
    * `false`, the loading overlay stays up even after the first frames.
    */
@@ -66,7 +60,6 @@ export function SceneCanvas({
   className,
   label,
   controls = 'orbit',
-  loadingLabel = 'Preparing 3D scene…',
   ready = true,
   onCreated,
   frameloop = 'always',
@@ -123,7 +116,7 @@ export function SceneCanvas({
             </HtmlLayerContext.Provider>
           </LabStoreContext.Provider>
         </Canvas>
-        <SceneLoadingFallback pending={!drawn || !ready} label={loadingLabel} />
+        <SceneLoadingFallback pending={!drawn || !ready} />
       </div>
     </SceneErrorBoundary>
   )
@@ -238,7 +231,7 @@ class SceneErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
       return (
         <div className="relative h-full w-full">
           {this.props.fallback}
-          <p className="absolute left-3 top-3 rounded bg-danger/15 px-2 py-1 font-mono text-[11px] text-danger" role="status">
+          <p className="absolute left-3 top-3 rounded bg-danger/15 px-2 py-1 text-xs text-danger" role="status">
             3D view unavailable — showing diagram
           </p>
         </div>

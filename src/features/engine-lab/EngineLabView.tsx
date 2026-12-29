@@ -10,7 +10,7 @@ import { EngineScene } from './EngineScene'
 import { EngineSection2D } from './EngineSection2D'
 import { ENGINE_CAMERA, ENGINE_CAMERA_NARROW, ENGINE_EXPLODED_CAMERA, ENGINE_PART_IDS } from './engineParts'
 import { formatCamDegrees, formatDegrees } from './engineText'
-import { IDLE_RPM, formatSlowdown, slowdownVsIdle, strokeIndex } from './kinematics'
+import { IDLE_RPM, formatSlowdown, slowdownVsIdle } from './kinematics'
 import { useEngineFrame } from './useEngineFrame'
 
 const DISCLAIMER =
@@ -21,7 +21,7 @@ const SCENE_LABEL =
   'Interactive 3D cutaway of a single-cylinder four-stroke engine: piston, connecting rod, crankshaft, two camshafts, valves and spark plug moving on one timeline. ' +
   'Drag to orbit, scroll or pinch to zoom, and select a part to learn what it does.'
 
-/** Compact scene overlay: crank and cam angles, stroke number and how slowed-down the animation is. */
+/** Compact scene overlay: crank and cam angles and how slowed-down the animation is. */
 function EngineReadouts() {
   const root = useRef<HTMLDListElement>(null)
   const speed = useLab((s) => s.speed)
@@ -35,22 +35,18 @@ function EngineReadouts() {
     }
     write('crank', formatDegrees(s.crankDeg))
     write('cam', formatCamDegrees(s.camDeg))
-    write('stroke', `${strokeIndex(s.stroke) + 1} / 4`)
   })
   const slowdown = formatSlowdown(slowdownVsIdle(cycle, speed))
 
   return (
     <div className="panel w-fit px-2.5 py-1.5" data-testid="engine-readouts">
-      <dl ref={root} className="grid grid-cols-[auto_auto] gap-x-3 font-mono text-[11px] leading-5">
+      <dl ref={root} className="grid grid-cols-[auto_auto] gap-x-3 text-xs leading-5">
         <dt className="text-steel-400">Crank</dt>
         <dd data-readout="crank" className="text-right tabular-nums text-paper" />
         <dt className="text-steel-400">Cam</dt>
         <dd data-readout="cam" className="text-right tabular-nums text-paper" />
-        {/* The cue badge already names the stroke; phones skip this row to keep the scene clear. */}
-        <dt className="text-steel-400 max-sm:hidden">Stroke</dt>
-        <dd data-readout="stroke" className="text-right tabular-nums text-paper max-sm:hidden" />
       </dl>
-      <p className="mt-0.5 max-w-[11rem] font-mono text-[10px] leading-snug text-steel-400">
+      <p className="mt-0.5 max-w-[11rem] text-xs leading-snug text-steel-400">
         ~{slowdown}× slower than a {IDLE_RPM} rpm idle
       </p>
     </div>

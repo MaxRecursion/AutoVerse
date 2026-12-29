@@ -133,7 +133,7 @@ describe('BrakingExplanation', () => {
     expect(screen.getByRole('heading', { name: stepFor('abs-release').title })).toBeInTheDocument()
     const live = screen.getByTestId('braking-live-state')
     expect(within(live).getByText(/^Release — outlet open/)).toBeInTheDocument()
-    expect(within(live).getByText(/^Rolling · slip \d+ %$/)).toBeInTheDocument()
+    expect(within(live).getByText(/^Rolling, \d+ % slip$/)).toBeInTheDocument()
   })
 
   it('summarises the stop with the same numbers as the model', async () => {
@@ -188,7 +188,7 @@ describe('BrakingLabView', () => {
     expect(screen.getByTestId('cue-badge')).toHaveTextContent('Rolling')
     const readouts = screen.getByTestId('braking-readouts')
     expect(readouts.querySelector('[data-readout="speed"]')).toHaveTextContent('80 km/h')
-    expect(within(readouts).getByText('illustrative values')).toBeInTheDocument()
+    expect(within(readouts).getByText('Illustrative')).toBeInTheDocument()
     expect(screen.getByText(/not data for any real vehicle/)).toBeInTheDocument()
 
     act(() => store.getState().seekCue('stopped'))

@@ -33,7 +33,7 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
   const selectedId = useOptionalLab(store, (s) => s.selectedId)
 
   return (
-    <ol className="relative flex flex-col gap-3">
+    <ol className="relative flex flex-col gap-1">
       {steps.map((step, i) => {
         const active = step.id === activeStepId
         const playable = labHasCue(store, step.cue)
@@ -46,8 +46,8 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
             aria-current={active ? 'step' : undefined}
             data-active={active || undefined}
             className={cn(
-              'relative scroll-mt-28 rounded-xl border p-4 transition-colors sm:p-5',
-              active ? 'border-amber/50 bg-amber/[0.06]' : 'border-line/[0.07] bg-graphite-900/60',
+              'relative -mx-3 scroll-mt-28 rounded-lg px-3 py-4 transition-colors',
+              active && 'bg-amber/[0.07]',
             )}
           >
             {onSeen && <DwellSentinel onSeen={() => onSeen(step.id)} threshold={0.6} ms={1500} />}
@@ -55,7 +55,7 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
               <span
                 aria-hidden
                 className={cn(
-                  'grid size-8 shrink-0 place-items-center rounded-full border font-mono text-xs',
+                  'grid size-7 shrink-0 place-items-center rounded-full border text-xs tabular-nums',
                   active ? 'border-amber/70 bg-amber/15 text-amber' : 'border-line/15 text-steel-300',
                 )}
               >
@@ -68,7 +68,7 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
                     {step.title}
                   </h3>
                   {active && (
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-amber">
+                    <span className="text-xs font-medium text-amber">
                       Now playing<span className="sr-only"> in the 3D scene</span>
                     </span>
                   )}
@@ -79,7 +79,7 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
                   <div className="mt-3 flex flex-wrap items-center gap-2 pointer-coarse:gap-y-3">
                     {playable && step.cue && (
                       <Button
-                        variant={active ? 'default' : 'outline'}
+                        variant="outline"
                         size="sm"
                         className="h-9"
                         onClick={() => {
@@ -103,7 +103,6 @@ export function LessonSteps({ steps, level, store, onShowCue, onSelectComponent,
                             selectedId === c.id ? 'border-cyan/60 bg-cyan/10 text-cyan' : 'border-line/10 text-steel-300 hover:border-cyan/40 hover:text-paper',
                           )}
                         >
-                          <span className="size-1.5 rounded-full bg-cyan" aria-hidden />
                           {c.name}
                         </button>
                       ) : (

@@ -108,7 +108,7 @@ describe('LabPage (/labs/:labId)', () => {
       renderAt('/labs/warp-drive')
       expect(screen.getByRole('heading', { level: 1, name: 'We couldn’t find that lab' })).toBeInTheDocument()
       expect(screen.queryByTestId('lab-view')).toBeNull()
-      for (const lab of labs) expect(screen.getByRole('link', { name: lab.title })).toHaveAttribute('href', `/labs/${lab.id}`)
+      for (const lab of labs) expect(screen.getByRole('link', { name: new RegExp(`^${lab.title}`) })).toHaveAttribute('href', `/labs/${lab.id}`)
       expect(document.title).toBe('Lab not found · AutoVerse')
       await user.click(screen.getByRole('button', { name: 'Search AutoVerse' }))
       expect(queries).toEqual(['warp drive'])
@@ -119,18 +119,17 @@ describe('LabPage (/labs/:labId)', () => {
 })
 
 describe('LabsPage (/labs)', () => {
-  it('lists every lab with what it covers, its status and links', () => {
+  it('lists every lab with what it covers and its links, and flags only unfinished ones', () => {
     renderAt('/labs')
-    expect(screen.getByRole('heading', { level: 1, name: 'Interactive engineering labs' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Labs' })).toBeInTheDocument()
     expect(screen.getByText(/illustrative teaching values/)).toBeInTheDocument()
-    for (const { lab, lesson, system } of getLabOverviews()) {
+    for (const { lab, lesson } of getLabOverviews()) {
       const card = screen.getByRole('article', { name: lab.title })
-      expect(within(card).getByRole('link', { name: `Open ${lab.shortTitle} lab` })).toHaveAttribute('href', `/labs/${lab.id}`)
+      expect(within(card).getByRole('link', { name: `Open ${lab.shortTitle.toLowerCase()} lab` })).toHaveAttribute('href', `/labs/${lab.id}`)
       expect(within(card).getByText(lab.summary)).toBeInTheDocument()
-      expect(within(card).getByText(lab.status === 'complete' ? 'Complete' : 'Beta')).toBeInTheDocument()
-      if (system) expect(within(card).getByRole('link', { name: `${system.title} lessons` })).toHaveAttribute('href', `/learn/${system.slug}`)
-      if (lesson) expect(within(card).getByRole('link', { name: `Lesson: ${lesson.title}` })).toHaveAttribute('href', `/topics/${lesson.slug}`)
-      else expect(within(card).getByText('Lesson coming soon')).toBeInTheDocument()
+      expect(within(card).queryByText('Complete')).toBeNull()
+      if (lab.status !== 'complete') expect(within(card).getByText('Beta')).toBeInTheDocument()
+      if (lesson) expect(within(card).getByRole('link', { name: lesson.title })).toHaveAttribute('href', `/topics/${lesson.slug}`)
     }
     expect(document.title).toBe('Labs · AutoVerse')
   })
@@ -145,7 +144,6 @@ describe('NotFoundPage (*)', () => {
     try {
       renderAt('/topics/brake-pads')
       expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
-      expect(screen.getByText('/topics/brake-pads')).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Search for “brake pads”' }))
       expect(queries).toEqual(['brake pads'])
 
@@ -155,7 +153,7 @@ describe('NotFoundPage (*)', () => {
       const lessons = screen.getByRole('navigation', { name: 'Popular lessons' })
       const fourStroke = getTopic('four-stroke-cycle')!
       expect(within(lessons).getByRole('link', { name: fourStroke.title })).toHaveAttribute('href', '/topics/four-stroke-cycle')
-      const labNav = screen.getByRole('navigation', { name: 'Laboratories' })
+      const labNav = screen.getByRole('navigation', { name: '3D labs' })
       for (const lab of labs) expect(within(labNav).getByRole('link', { name: lab.title })).toHaveAttribute('href', `/labs/${lab.id}`)
       expect(document.title).toBe('Page not found · AutoVerse')
     } finally {

@@ -1,5 +1,5 @@
 import { ViewTransition } from 'react'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { topicHref } from '@/components/learning/labels'
 import { Button } from '@/components/ui/button'
@@ -8,73 +8,39 @@ import { cn } from '@/lib/utils'
 import { LabGlyph } from './LabGlyph'
 import { LAB_STATUS_LABEL, labPath, labTitleTransition, type LabOverview } from './labOverview'
 
-const labNumber = (lab: Pick<LabDefinition, 'order'>) => `Lab ${String(lab.order).padStart(2, '0')}`
-
-/** Honest depth marker. `complete` is only shown when `showComplete` (it is the norm). */
-export function LabStatus({ status, showComplete = false, className }: { status: LabDefinition['status']; showComplete?: boolean; className?: string }) {
-  if (status === 'complete' && !showComplete) return null
+/** Marks a lab that is not finished. A complete lab is the norm, so it gets no badge. */
+export function LabStatus({ status, className }: { status: LabDefinition['status']; className?: string }) {
+  if (status === 'complete') return null
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
-        status === 'complete' ? 'border-ok/30 text-ok' : 'border-amber/40 text-amber',
-        className,
-      )}
-    >
+    <span className={cn('inline-flex items-center rounded-full border border-amber/40 px-2 py-0.5 text-xs text-amber', className)}>
       <span className="sr-only">Status: </span>
       {LAB_STATUS_LABEL[status]}
     </span>
   )
 }
 
-function LessonLink({ overview, className }: { overview: LabOverview; className?: string }) {
-  const { lesson } = overview
-  if (!lesson) return <span className={cn('text-xs text-steel-500', className)}>Lesson coming soon</span>
-  return (
-    <Link
-      to={topicHref(lesson)}
-      aria-label={`Lesson: ${lesson.title}`}
-      className={cn('relative hit-area inline-flex min-h-9 items-center gap-1.5 text-xs text-steel-300 transition-colors hover:text-paper', className)}
-    >
-      <BookOpen aria-hidden className="size-3.5 shrink-0" />
-      {lesson.title}
-    </Link>
-  )
-}
-
-/**
- * Compact lab card (homepage). The whole card opens the lab (stretched title
- * link); the lesson link sits above it so both stay separately focusable.
- */
+/** Compact lab card (homepage). The whole card is one link to the lab. */
 export function LabCard({ overview, headingLevel: Heading = 'h3' }: { overview: LabOverview; headingLevel?: 'h2' | 'h3' }) {
-  const { lab, system } = overview
+  const { lab } = overview
   return (
-    <article className="group panel relative flex h-full flex-col overflow-hidden transition-colors hover:border-cyan/35 hover:bg-graphite-850/90">
-      <div className="relative h-36 border-b border-line/[0.06] bg-graphite-950 bg-blueprint">
-        <LabGlyph labId={lab.id} className="absolute inset-0 m-auto h-[70%] w-auto transition-transform duration-500 motion-safe:group-hover:scale-[1.04]" />
-        <span className="annotation absolute left-3 top-3 uppercase text-steel-500">{labNumber(lab)}</span>
+    <article className="group panel relative flex h-full flex-col overflow-hidden transition-colors hover:border-cyan/40 hover:bg-graphite-850">
+      <div className="relative h-32 border-b border-line/[0.06] bg-graphite-950 bg-blueprint">
+        <LabGlyph labId={lab.id} className="absolute inset-0 m-auto h-[70%] w-auto" />
         <LabStatus status={lab.status} className="absolute right-3 top-3" />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        {system && <p className="eyebrow">{system.title}</p>}
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
         <ViewTransition name={labTitleTransition(lab.id)}>
-          <Heading className="text-lg font-semibold leading-snug text-paper transition-colors group-hover:text-cyan">
+          <Heading className="flex items-start justify-between gap-2 text-base font-semibold leading-snug text-paper transition-colors group-hover:text-cyan">
             <Link
               to={labPath(lab)}
               className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-cyan"
             >
               {lab.title}
             </Link>
+            <ArrowRight aria-hidden className="mt-0.5 size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
           </Heading>
         </ViewTransition>
-        <p className="line-clamp-3 text-sm leading-relaxed text-steel-400">{lab.summary}</p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3">
-          <span aria-hidden className="inline-flex items-center gap-1 text-sm font-medium text-cyan">
-            Open lab
-            <ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5" />
-          </span>
-          <LessonLink overview={overview} className="relative z-10" />
-        </div>
+        <p className="text-sm leading-relaxed text-steel-400">{lab.summary}</p>
       </div>
     </article>
   )
@@ -82,102 +48,54 @@ export function LabCard({ overview, headingLevel: Heading = 'h3' }: { overview: 
 
 const PART_PREVIEW = 6
 
-/** Detailed lab card (labs index): systems and parts covered, lessons, and actions. */
-export function LabIndexCard({ overview, compact = false }: { overview: LabOverview; compact?: boolean }) {
-  const { lab, lesson, system, parts, lessons } = overview
+/** Detailed lab card (labs index): what the lab shows, its parts, and the lessons that go with it. */
+export function LabIndexCard({ overview }: { overview: LabOverview }) {
+  const { lab, lesson, parts, lessons } = overview
   const titleId = `lab-${lab.id}-title`
   const more = parts.length - PART_PREVIEW
+  const allLessons = lesson ? [lesson, ...lessons] : lessons
+  const partNames = parts.slice(0, PART_PREVIEW).map((p) => p.name)
   return (
-    <article aria-labelledby={titleId} className={cn('panel flex h-full flex-col overflow-hidden', !compact && 'sm:flex-row')}>
-      <div className={cn('relative shrink-0 border-b border-line/[0.06] bg-graphite-950 bg-blueprint', compact ? 'h-24' : 'h-40 sm:h-auto sm:min-h-56 sm:w-48 sm:border-b-0 sm:border-r lg:w-60')}>
-        <LabGlyph labId={lab.id} className={cn('absolute inset-0 m-auto h-[72%] w-auto', !compact && 'sm:h-auto sm:w-[78%]')} />
-        <span className="annotation absolute left-3 top-3 uppercase text-steel-500">{labNumber(lab)}</span>
+    <article aria-labelledby={titleId} className="panel flex h-full flex-col overflow-hidden sm:flex-row">
+      <div className="relative h-28 shrink-0 border-b border-line/[0.06] bg-graphite-950 bg-blueprint sm:h-auto sm:w-40 sm:border-b-0 sm:border-r">
+        <LabGlyph labId={lab.id} className="absolute inset-0 m-auto h-[72%] w-auto sm:h-auto sm:w-[78%]" />
       </div>
 
-      <div className={cn('grid min-w-0 flex-1 grid-cols-1', compact ? 'gap-3 p-4' : 'gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8 lg:p-6')}>
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {system ? <p className="eyebrow">{system.title}</p> : <span />}
-            <LabStatus status={lab.status} showComplete />
-          </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <ViewTransition name={labTitleTransition(lab.id)}>
-            <h2 id={titleId} className="text-xl font-semibold leading-snug text-paper">
+            <h2 id={titleId} className="text-lg font-semibold leading-snug text-paper">
               {lab.title}
             </h2>
           </ViewTransition>
-          <p className="text-sm leading-relaxed text-steel-300">{lab.summary}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-            <Button asChild className="h-10">
-              <Link to={labPath(lab)}>
-                Open {lab.shortTitle} lab
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-            {lesson ? (
-              <Button asChild variant="outline" className="h-auto min-h-10 whitespace-normal py-2 text-left">
-                <Link to={topicHref(lesson)} aria-label={`Lesson: ${lesson.title}`}>
-                  <BookOpen aria-hidden />
-                  {lesson.title}
-                </Link>
-              </Button>
-            ) : (
-              <span className="text-xs text-steel-500">Lesson coming soon</span>
-            )}
-          </div>
+          <LabStatus status={lab.status} />
         </div>
-
-        <dl className={cn('grid min-w-0 content-start gap-3 border-t border-line/[0.06] pt-3 text-sm', compact ? 'sm:grid-cols-2' : 'lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0')}>
-          <div>
-            <dt className="eyebrow mb-1">System covered</dt>
-            <dd>
-              {system ? (
-                <Link
-                  to={`/learn/${system.slug}`}
-                  aria-label={`${system.title} lessons`}
-                  className="relative hit-area inline-flex min-h-9 items-center gap-1 text-steel-300 hover:text-cyan"
-                >
-                  {system.title}
-                  <ArrowRight aria-hidden className="size-3.5" />
+        <p className="text-sm leading-relaxed text-steel-300">{lab.summary}</p>
+        {parts.length > 0 && (
+          <p className="text-sm leading-relaxed text-steel-400">
+            <span className="text-steel-300">Parts:</span> {partNames.join(', ')}
+            {more > 0 && ` and ${more} more`}
+          </p>
+        )}
+        {allLessons.length > 0 && (
+          <p className="text-sm leading-relaxed text-steel-400">
+            <span className="text-steel-300">Lessons:</span>{' '}
+            {allLessons.map((t, i) => (
+              <span key={t.id}>
+                {i > 0 && ', '}
+                <Link to={topicHref(t)} className="text-steel-300 underline decoration-line/20 underline-offset-4 hover:text-cyan hover:decoration-current">
+                  {t.title}
                 </Link>
-              ) : (
-                <span className="text-steel-300">{lab.systemId}</span>
-              )}
-            </dd>
-          </div>
-          {parts.length > 0 && (
-            <div>
-              <dt className="eyebrow mb-1.5">
-                Parts explained <span className="text-steel-500">· {parts.length}</span>
-              </dt>
-              <dd>
-                <ul className="flex flex-wrap gap-1.5 pointer-coarse:gap-y-3">
-                  {parts.slice(0, PART_PREVIEW).map((p) => (
-                    <li key={p.id} className="rounded-md border border-line/[0.08] bg-graphite-950/60 px-2 py-0.5 text-xs text-steel-300">
-                      {p.name}
-                    </li>
-                  ))}
-                  {more > 0 && <li className="px-1 py-0.5 text-xs text-steel-500">+{more} more</li>}
-                </ul>
-              </dd>
-            </div>
-          )}
-          {lessons.length > 0 && (
-            <div>
-              <dt className="eyebrow mb-1">Also used in</dt>
-              <dd>
-                <ul className="flex flex-col">
-                  {lessons.map((t) => (
-                    <li key={t.id}>
-                      <Link to={topicHref(t)} className="inline-flex min-h-9 pointer-coarse:min-h-12 items-center py-1 leading-snug text-steel-300 hover:text-cyan">
-                        {t.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          )}
-        </dl>
+              </span>
+            ))}
+          </p>
+        )}
+        <Button asChild variant="outline" className="mt-auto h-10 self-start">
+          <Link to={labPath(lab)}>
+            Open {lab.shortTitle.toLowerCase()} lab
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
       </div>
     </article>
   )

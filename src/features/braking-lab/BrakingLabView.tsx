@@ -46,13 +46,13 @@ function BrakingReadouts() {
   // Wider screens: one label / value row per reading (the wrapper becomes display: contents).
   const row = (k: Readout, label: string, mobile = true) => (
     <div className={mobile ? 'flex flex-col sm:contents' : 'contents max-sm:hidden'}>
-      <dt className="text-[10px] leading-4 text-steel-400 sm:text-[11px] sm:leading-5">{label}</dt>
+      <dt className="text-xs leading-4 text-steel-400 sm:leading-5">{label}</dt>
       <dd data-readout={k} className="leading-4 tabular-nums text-paper sm:text-right sm:leading-5" />
     </div>
   )
   return (
     <div className="panel w-fit px-2.5 py-1.5" data-testid="braking-readouts">
-      <dl ref={root} className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px] sm:grid-cols-[auto_auto] sm:gap-y-0">
+      <dl ref={root} className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-[auto_auto] sm:gap-y-0">
         {row('speed', 'Speed')}
         {row('pressure', 'Pressure')}
         {/* Phones keep the four headline numbers so the scene stays clear. */}
@@ -61,7 +61,7 @@ function BrakingReadouts() {
         {row('energy', 'Heat made', false)}
         {row('temp', 'Disc')}
       </dl>
-      <p className="mt-0.5 font-mono text-[10px] leading-snug text-steel-400">illustrative values</p>
+      <p className="mt-0.5 text-xs leading-snug text-steel-400">Illustrative</p>
     </div>
   )
 }

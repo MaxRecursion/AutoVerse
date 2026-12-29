@@ -48,7 +48,7 @@ export function SuspensionDiagram2D({ variant }: { variant: 'fallback' | 'panel'
   const fallback = variant === 'fallback'
 
   return (
-    <div className={cn('flex flex-col gap-3', fallback && 'h-full overflow-y-auto bg-graphite-950 bg-blueprint p-3 pt-24 pb-56 sm:pt-28')} data-testid="suspension-diagram">
+    <div className={cn('flex flex-col gap-3', fallback && 'h-full overflow-y-auto bg-graphite-950 p-3 pt-24 pb-56 sm:pt-28')} data-testid="suspension-diagram">
       <div className={cn('grid gap-3', fallback ? 'mx-auto w-full max-w-3xl sm:grid-cols-[3fr_2fr]' : 'grid-cols-1')}>
         <figure className="flex flex-col gap-1">
           <svg viewBox={`0 0 ${FRONT.width} ${FRONT.height}`} className="w-full" role="img" aria-labelledby={frontTitle}>
@@ -99,7 +99,7 @@ export function SuspensionDiagram2D({ variant }: { variant: 'fallback' | 'panel'
               </text>
             )}
           </svg>
-          <figcaption className="annotation text-center">Front view · true scale</figcaption>
+          <figcaption className="annotation text-center">Front view, to scale</figcaption>
         </figure>
 
         <figure className="flex flex-col gap-1">
@@ -140,7 +140,7 @@ export function SuspensionDiagram2D({ variant }: { variant: 'fallback' | 'panel'
               c
             </text>
           </svg>
-          <figcaption className="annotation text-center">Quarter-car model · movements drawn {SCHEMATIC.exaggeration}×</figcaption>
+          <figcaption className="annotation text-center">Simplified model, movement drawn {SCHEMATIC.exaggeration}× larger</figcaption>
         </figure>
       </div>
 
@@ -158,8 +158,8 @@ export function SuspensionDiagram2D({ variant }: { variant: 'fallback' | 'panel'
 function Item({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
   return (
     <div className="flex flex-col">
-      <dt className="eyebrow">{label}</dt>
-      <dd className={cn('font-mono tabular-nums', danger ? 'text-danger' : 'text-paper')}>{value}</dd>
+      <dt className="label">{label}</dt>
+      <dd className={cn('tabular-nums', danger ? 'text-danger' : 'text-paper')}>{value}</dd>
     </div>
   )
 }

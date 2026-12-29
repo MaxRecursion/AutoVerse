@@ -54,9 +54,6 @@ export function formatCamber(deg: number): string {
 export const dampingLabel = (preset: DampingPreset) => DAMPING_PRESETS.find((p) => p.id === preset)?.label ?? preset
 export const roadLabel = (road: SuspensionSettings['road']) => ROAD_INPUTS.find((r) => r.id === road)?.label ?? road
 
-/** "Single bump · Balanced damper · 25 N/mm spring" */
-export const settingsSummary = (s: SuspensionSettings) => `${roadLabel(s.road)} · ${dampingLabel(s.damping)} damper · ${s.springRate} N/mm spring`
-
 /** Short fallback text for each phase (the lesson steps carry the full explanations). */
 export const PHASE_SUMMARY: Record<ResponsePhase, string> = {
   approach: 'Cruising on smooth road: the spring holds the body up at its ride height and the tyre carries a steady load.',

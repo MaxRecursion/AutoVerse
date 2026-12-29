@@ -7,7 +7,7 @@ export function ProgressRing({
   stroke = 3,
   label,
   className,
-  trackClassName = 'stroke-white/10',
+  trackClassName = 'stroke-line/15',
   barClassName = 'stroke-cyan',
 }: {
   percent: number

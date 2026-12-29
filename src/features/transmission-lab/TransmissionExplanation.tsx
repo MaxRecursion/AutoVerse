@@ -1,27 +1,13 @@
-import { useId, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import { useId } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useLab, useLabStoreApi } from '@/components/three/LabContext'
 import { getComponent, getTopic } from '@/lib/content'
-import type { Topic } from '@/lib/schemas'
+import { DeeperLessons, ExplainHeading, LiveRow, LiveTable } from '@/components/three/ExplainParts'
 import { cn } from '@/lib/utils'
 import { usePreferences } from '@/stores/preferences'
 import { CLUTCH_CUES, PARAM, TRANSMISSION_CUES } from './config'
 import { FINAL_DRIVE_RATIO, clutchState, gearKind, type ClutchState } from './gearbox'
-import {
-  CLUTCH_STATE_LABEL,
-  CLUTCH_SUMMARY,
-  GEAR_NAME,
-  GEAR_SUMMARY,
-  formatKw,
-  formatMultiplication,
-  formatPercent,
-  formatRatio,
-  formatRoadSpeed,
-  formatRpm,
-  formatTorque,
-  trainExpression,
-} from './gearboxText'
+import { CLUTCH_STATE_LABEL, CLUTCH_SUMMARY, GEAR_NAME, GEAR_SUMMARY, formatKw, formatMultiplication, formatPercent, formatRatio, formatRoadSpeed, formatRpm, formatTorque, trainExpression } from './gearboxText'
 import { powerPathParts } from './powerPath'
 import { useDriveState, useTransmissionParams } from './useTransmission'
 
@@ -65,23 +51,17 @@ export function TransmissionExplanation() {
   const state = clutchState(p.clutch)
   const title = step?.title ?? (clutchCue ? CLUTCH_STATE_LABEL[state] : GEAR_NAME[p.gear])
   const text = step ? (level === 'technical' ? step.technical : step.beginner) : clutchCue ? CLUTCH_SUMMARY[state] : GEAR_SUMMARY[p.gear]
-  const eyebrow = clutchCue
-    ? `Clutch · ${formatPercent(d.torqueFraction)} of engine torque passed on`
-    : p.gear === 'N'
-      ? 'Neutral · no drive'
-      : `${GEAR_NAME[p.gear]} · ${formatRatio(d.ratio)}`
 
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby={titleId} data-testid="transmission-cue-card">
-        <p className="eyebrow">{eyebrow}</p>
-        <h3 id={titleId} className="mt-1 text-xl font-semibold text-paper" aria-live="polite">
+        <h3 id={titleId} className="text-xl font-semibold text-paper" aria-live="polite">
           {title}
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-steel-300">{text}</p>
         {clutchCue && (
-          <p className="mt-2 text-xs leading-relaxed text-steel-400">
-            Selected gear: <span className="text-paper">{GEAR_NAME[p.gear]}</span>. {GEAR_SUMMARY[p.gear]}
+          <p className="mt-2 text-xs tabular-nums leading-relaxed text-steel-400">
+            {formatPercent(d.torqueFraction)} of engine torque passed on. Selected gear: <span className="text-paper">{GEAR_NAME[p.gear]}</span>. {GEAR_SUMMARY[p.gear]}
           </p>
         )}
       </section>
@@ -90,7 +70,7 @@ export function TransmissionExplanation() {
       <ToothArithmetic />
       <PedalShortcuts current={state} />
       <LiveNumbers />
-      <DeeperTopics />
+      <DeeperLessons topicIds={DEEPER_TOPIC_IDS} />
     </div>
   )
 }
@@ -106,10 +86,7 @@ function PowerPath() {
 
   return (
     <section aria-label="Power path" data-testid="transmission-power-path">
-      <p className="eyebrow mb-1.5 flex items-center gap-1.5">
-        <span className="inline-block h-2 w-3 rounded-sm bg-amber" aria-hidden />
-        Power path
-      </p>
+      <ExplainHeading className="mb-1.5">Power path</ExplainHeading>
       {parts.length === 0 ? (
         <p className="text-sm text-steel-400">No power path: every synchro collar is centred, so no gear is locked to the mainshaft and the output is free.</p>
       ) : (
@@ -149,13 +126,13 @@ function ToothArithmetic() {
   const d = useDriveState()
   const kind = gearKind(p.gear)
   return (
-    <section aria-label="Ratio arithmetic" className="rounded-lg border border-line/[0.06] bg-tint/[0.02] p-3">
-      <p className="eyebrow">Ratio from tooth counts</p>
-      <p className="mt-1 font-mono text-sm tabular-nums text-paper" data-testid="transmission-ratio-expression">
-        {d.ratio === null ? 'Neutral — no ratio' : `${trainExpression(p.gear)} = ${formatRatio(d.ratio)}`}
+    <section aria-label="Ratio arithmetic">
+      <ExplainHeading>Ratio from tooth counts</ExplainHeading>
+      <p className="mt-1 text-sm tabular-nums text-paper" data-testid="transmission-ratio-expression">
+        {d.ratio === null ? 'Neutral has no ratio' : `${trainExpression(p.gear)} = ${formatRatio(d.ratio)}`}
       </p>
       {d.overallRatio !== null && (
-        <p className="mt-1 font-mono text-xs tabular-nums text-steel-400">
+        <p className="mt-1 text-xs tabular-nums text-steel-400">
           × final drive {FINAL_DRIVE_RATIO.toFixed(2)} = {formatRatio(d.overallRatio)} overall
         </p>
       )}
@@ -185,7 +162,7 @@ function PedalShortcuts({ current }: { current: ClutchState }) {
           )}
         >
           {s.label}
-          <span className="block font-mono text-[10px] text-steel-400">{CLUTCH_STATE_LABEL[s.state]}</span>
+          <span className="block text-xs text-steel-400">{CLUTCH_STATE_LABEL[s.state]}</span>
         </button>
       ))}
     </div>
@@ -195,64 +172,25 @@ function PedalShortcuts({ current }: { current: ClutchState }) {
 function LiveNumbers() {
   const d = useDriveState()
   return (
-    <table className="w-full text-sm" data-testid="transmission-live-state">
-      <caption className="eyebrow mb-1.5 text-left">Live numbers · illustrative</caption>
-      <tbody className="divide-y divide-line/[0.05]">
-        <Row label="Engine speed">{formatRpm(d.engineRpm)}</Row>
-        <Row label="Gearbox input" hint="after the clutch">
-          {formatRpm(d.inputRpm)}
-        </Row>
-        <Row label="Output shaft">{formatRpm(d.outputRpm)}</Row>
-        <Row label="Torque in → out">
-          {formatTorque(d.inputTorqueNm)} → {formatTorque(d.outputTorqueNm)}
-        </Row>
-        <Row label="Torque multiplication">{formatMultiplication(d.torqueMultiplication)}</Row>
-        <Row label="Power in → out" hint={d.efficiency > 0 ? `${formatPercent(d.efficiency)} efficient` : undefined}>
-          {formatKw(d.inputPowerKw)} → {formatKw(d.outputPowerKw)}
-        </Row>
-        <Row label="Clutch heat" hint="slip losses">
-          {formatKw(d.clutchHeatKw)}
-        </Row>
-        <Row label="Road speed" hint={`final drive ${FINAL_DRIVE_RATIO}, 0.31 m tyre`}>
-          {formatRoadSpeed(d.roadSpeedKmh)}
-        </Row>
-      </tbody>
-    </table>
-  )
-}
-
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <tr>
-      <th scope="row" className="py-1.5 pr-3 text-left align-top font-normal text-steel-400">
-        {label}
-        {hint && <span className="block font-mono text-[10px] text-steel-500">{hint}</span>}
-      </th>
-      <td className="py-1.5 text-right align-top font-mono tabular-nums text-paper">{children}</td>
-    </tr>
-  )
-}
-
-function DeeperTopics() {
-  const { pathname } = useLocation()
-  const topics = DEEPER_TOPIC_IDS.map((id) => getTopic(id)).filter((t): t is Topic => t !== undefined && pathname !== `/topics/${t.slug}`)
-  if (topics.length === 0) return null
-  return (
-    <nav aria-label="Deeper lessons">
-      <p className="eyebrow mb-1.5">Go deeper</p>
-      <ul className="flex flex-col gap-1 pointer-coarse:gap-2">
-        {topics.map((t) => (
-          <li key={t.id}>
-            <Link
-              to={`/topics/${t.slug}`}
-              className="relative hit-area group flex min-h-10 items-center justify-between gap-2 rounded-md border border-line/[0.06] px-3 text-sm text-steel-300 transition-colors hover:border-cyan/40 hover:text-paper"
-            >
-              {t.title}
-              <ArrowRight className="size-4 text-steel-500 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <LiveTable testId="transmission-live-state">
+      <LiveRow label="Engine speed">{formatRpm(d.engineRpm)}</LiveRow>
+      <LiveRow label="Gearbox input" hint="after the clutch">
+        {formatRpm(d.inputRpm)}
+      </LiveRow>
+      <LiveRow label="Output shaft">{formatRpm(d.outputRpm)}</LiveRow>
+      <LiveRow label="Torque in → out">
+        {formatTorque(d.inputTorqueNm)} → {formatTorque(d.outputTorqueNm)}
+      </LiveRow>
+      <LiveRow label="Torque multiplication">{formatMultiplication(d.torqueMultiplication)}</LiveRow>
+      <LiveRow label="Power in → out" hint={d.efficiency > 0 ? `${formatPercent(d.efficiency)} efficient` : undefined}>
+        {formatKw(d.inputPowerKw)} → {formatKw(d.outputPowerKw)}
+      </LiveRow>
+      <LiveRow label="Clutch heat" hint="slip losses">
+        {formatKw(d.clutchHeatKw)}
+      </LiveRow>
+      <LiveRow label="Road speed" hint={`final drive ${FINAL_DRIVE_RATIO}, 0.31 m tyre`}>
+        {formatRoadSpeed(d.roadSpeedKmh)}
+      </LiveRow>
+    </LiveTable>
   )
 }

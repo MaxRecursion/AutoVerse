@@ -28,12 +28,12 @@ export interface GettingStartedStep {
  */
 export function gettingStartedSteps(e: GettingStartedEvidence): GettingStartedStep[] {
   return [
-    { id: 'tour', label: 'Take the tour', hint: 'A short walk through lessons, labs and search.', done: e.tourStatus === 'completed' },
-    { id: 'lesson', label: 'Open a lesson', hint: 'Start with the big picture: every lesson begins at the surface.', done: e.recent.length > 0 },
+    { id: 'tour', label: 'Take the tour', hint: 'See where lessons, labs and search are.', done: e.tourStatus === 'completed' },
+    { id: 'lesson', label: 'Open a lesson', hint: 'Start with how the whole car fits together.', done: e.recent.length > 0 },
     { id: 'lab', label: 'Try a 3D lab', hint: 'Play, scrub or select a part in a lesson’s lab.', done: Object.values(e.lessons).some((l) => l.lab) },
-    { id: 'quiz', label: 'Answer a quiz', hint: 'Every lesson ends with a short one; your best score is kept.', done: Object.keys(e.quizScores).length > 0 },
-    { id: 'finish', label: 'Finish a lesson', hint: 'Work through its stages, then press Finish.', done: Object.keys(e.completed).length > 0 },
-    { id: 'certificate', label: 'Earn a certificate', hint: 'Finish every lesson and quiz in a learning path.', done: Object.keys(e.certificates).length > 0 },
+    { id: 'quiz', label: 'Answer a quiz', hint: 'Every lesson ends with a short quiz.', done: Object.keys(e.quizScores).length > 0 },
+    { id: 'finish', label: 'Finish a lesson', hint: 'Work through its stages, then select Finish.', done: Object.keys(e.completed).length > 0 },
+    { id: 'certificate', label: 'Earn a certificate', hint: 'Finish every lesson and quiz in a course.', done: Object.keys(e.certificates).length > 0 },
   ]
 }
 

@@ -47,7 +47,7 @@ test('choosing an overlapping course preserves that course, its position and its
   await panel.getByRole('navigation', { name: 'Course lessons', exact: true }).getByRole('link', { name: /The Four-Stroke Cycle/ }).click()
   await expect(page).toHaveURL(/\/topics\/four-stroke-cycle$/)
   await expect(courseDialog(page)).not.toBeVisible()
-  const route = page.getByRole('region', { name: 'Your place in this learning route' })
+  const route = page.getByRole('region', { name: 'Your place in this course' })
   await expect(route).toContainText('Inside the engine')
   await expect(route).toContainText('Step 1 of 9')
   await expect(route.getByRole('link', { name: /After this lesson.*Pistons, Connecting Rods and the Crankshaft/ })).toBeVisible()
@@ -64,7 +64,7 @@ test('choosing an overlapping course preserves that course, its position and its
   await page.getByRole('button', { name: 'Mark complete anyway', exact: true }).click()
   await expect(page.getByRole('status').getByRole('link', { name: 'Next lesson: Pistons, Connecting Rods and the Crankshaft' })).toBeVisible()
   await open(page, '/')
-  await expect(page.getByRole('main').getByRole('link', { name: 'Continue Learning', exact: true })).toHaveAttribute('href', '/topics/pistons-and-crankshaft')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Continue learning', exact: true })).toHaveAttribute('href', '/topics/pistons-and-crankshaft')
   await expect(page.locator('[data-tour="progress-pill"]')).toHaveAttribute('href', '/topics/pistons-and-crankshaft')
   await expect(page.getByRole('main').getByRole('heading', { name: 'Inside the engine', exact: true })).toBeVisible()
   await open(page, '/progress')
@@ -96,7 +96,7 @@ test('starting a course from its progress card selects that course for a shared 
   await open(page, '/progress')
   await page.getByRole('article', { name: 'Inside the engine', exact: true }).getByRole('link', { name: 'Start with The Four-Stroke Cycle', exact: true }).click()
   await expect(page).toHaveURL(/\/topics\/four-stroke-cycle$/)
-  const route = page.getByRole('region', { name: 'Your place in this learning route' })
+  const route = page.getByRole('region', { name: 'Your place in this course' })
   await expect(route).toContainText('Inside the engine')
   await expect(route).toContainText('Step 1 of 9')
   const panel = await coursePanel(page)
@@ -110,7 +110,7 @@ test('choosing a course without the open lesson previews it and never leaves the
   let panel = await coursePanel(page)
   const course = panel.getByLabel('Course', { exact: true })
   const lessons = panel.getByRole('navigation', { name: 'Course lessons', exact: true })
-  const route = page.getByRole('region', { name: 'Your place in this learning route' })
+  const route = page.getByRole('region', { name: 'Your place in this course' })
   await expect(course).toHaveValue('how-a-car-moves')
 
   // On Windows the arrow keys change a closed list one course at a time: every step must stay on this lesson.
@@ -156,7 +156,7 @@ test('a preview ends with its page visit, and its next-lesson link keeps the cou
   test.setTimeout(90_000)
   const savedCourse = () => page.evaluate(() => JSON.parse(localStorage.getItem('autoverse.preferences') ?? '{"state":{}}').state.courseId)
   const heading = page.getByRole('heading', { level: 1 })
-  const route = page.getByRole('region', { name: 'Your place in this learning route' })
+  const route = page.getByRole('region', { name: 'Your place in this course' })
   await open(page, '/topics/four-stroke-cycle')
   let panel = await coursePanel(page)
   await panel.getByLabel('Course', { exact: true }).selectOption({ label: 'Stopping, steering and grip' })
@@ -220,7 +220,7 @@ test('filtering and locating the current lesson only scrolls the course outline'
   await course.selectOption({ label: 'All lessons' })
   await expect(course).toBeFocused()
   expect(await page.evaluate(() => window.scrollY)).toBe(initialPageY)
-  const route = page.getByRole('region', { name: 'Your place in this learning route' })
+  const route = page.getByRole('region', { name: 'Your place in this course' })
   const position = /Step (\d+) of (\d+)/.exec(await route.innerText())!
   await expect(panel.getByTestId('course-position')).toContainText(`Lesson ${position[1]} of ${position[2]}`)
 

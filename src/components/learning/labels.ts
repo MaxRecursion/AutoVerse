@@ -10,8 +10,7 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 
 export const DIFFICULTY_RANK: Record<Difficulty, number> = { beginner: 1, intermediate: 2, advanced: 3 }
 
-export const STATUS_LABEL: Record<ContentStatus, string> = {
-  complete: 'Full lesson',
+export const STATUS_LABEL: Record<Exclude<ContentStatus, 'complete'>, string> = {
   draft: 'Draft',
   outline: 'Outline',
 }

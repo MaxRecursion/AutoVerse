@@ -24,7 +24,7 @@ describe('SoundLabPage', () => {
     renderAt('/sound-lab')
     expect(screen.getByRole('heading', { level: 1, name: 'Engine Sound Lab' })).toBeInTheDocument()
     for (const e of engines) expect(screen.getByTestId(`sound-lab-engine-${e.id}`)).toBeInTheDocument()
-    expect(screen.getByText(/Synthesised, not recorded/)).toBeInTheDocument()
+    expect(screen.getByText(/Synthesised sound/)).toBeInTheDocument()
     expect(screen.getByTestId('sound-lab-start')).toHaveTextContent(/Start engine/)
   })
 
@@ -42,7 +42,7 @@ describe('SoundLabPage', () => {
     renderAt('/sound-lab?engine=v10-viper')
     await user.click(screen.getByRole('button', { name: 'Make it fire evenly' }))
     expect(screen.getByTestId('sound-lab-intervals')).toHaveTextContent('even, every 72°')
-    expect(screen.getByText(/Experiment · not production/)).toBeInTheDocument()
+    expect(screen.getByText('Differs from production')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Back to production/ }))
     expect(screen.getByTestId('sound-lab-intervals')).toHaveTextContent('54°')
   })
@@ -60,7 +60,7 @@ describe('SoundLabPage', () => {
     expect(screen.getByTestId('sound-lab-limiter')).toHaveAttribute('data-on', 'false')
     expect(screen.getByTestId('cylinder-layout')).toHaveTextContent('Spark and flame')
     expect(screen.getByTestId('cylinder-layout').querySelectorAll('[data-firing="true"]')).toHaveLength(0)
-    expect(screen.getByText('Press Start to watch it turn')).toBeInTheDocument()
+    expect(screen.getByText('Stopped')).toBeInTheDocument()
   })
 
   it('falls back to the default engine for an unknown id', () => {

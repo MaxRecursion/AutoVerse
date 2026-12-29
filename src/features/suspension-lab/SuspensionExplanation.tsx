@@ -1,17 +1,18 @@
 import { useId, useMemo, useRef, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
-import { AlertTriangle, ArrowRight, CircleDot } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { AlertTriangle, CircleDot } from 'lucide-react'
 import { useLab, useLabStoreApi } from '@/components/three/LabContext'
 import { getTopic } from '@/lib/content'
 import type { Step, Topic } from '@/lib/schemas'
 import type { LabState } from '@/lib/simulation/labStore'
+import { DeeperLessons, ExplainHeading, LiveRow, LiveTable } from '@/components/three/ExplainParts'
 import { cn } from '@/lib/utils'
 import { usePreferences } from '@/stores/preferences'
 import { PHASE_CUE_IDS, SCENARIO_CUE_IDS, type ScenarioCueId } from './config'
 import { endStopForce, type ResponsePhase } from './quarterCar'
 import { ResponseChart } from './ResponseChart'
-import { PHASE_SUMMARY, formatCamber, formatKn, formatLoad, formatMm, formatTravel, responseVerdict, suspensionMotionLabel, settingsSummary } from './suspensionText'
-import { frameOf, useSuspensionFrame, useSuspensionResponse, useSuspensionSettings } from './useSuspensionFrame'
+import { PHASE_SUMMARY, formatCamber, formatKn, formatLoad, formatMm, formatTravel, responseVerdict, suspensionMotionLabel } from './suspensionText'
+import { frameOf, useSuspensionFrame, useSuspensionResponse } from './useSuspensionFrame'
 
 /** Lessons whose steps are the single source of truth for this panel's text (first match wins; the lesson being read goes first). */
 const LESSON_TOPIC_IDS = ['suspension-basics', 'springs-and-dampers'] as const
@@ -56,7 +57,6 @@ export function SuspensionExplanation() {
   const airborne = useLab((s) => !frameOf(s).pose.contact)
   const stop = useLab(onEndStop)
   const level = usePreferences((p) => p.level)
-  const settings = useSuspensionSettings()
   const response = useSuspensionResponse()
   const scenario = useLab(activeScenario)
   const { pathname } = useLocation()
@@ -75,8 +75,7 @@ export function SuspensionExplanation() {
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby={titleId} data-testid="suspension-phase-card">
-        <p className="eyebrow">{settingsSummary(settings)}</p>
-        <h3 id={titleId} className="mt-1 text-xl font-semibold text-paper" aria-live="polite">
+        <h3 id={titleId} className="text-xl font-semibold text-paper" aria-live="polite">
           {step?.title ?? phase}
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-steel-300">{step ? textFor(step) : PHASE_SUMMARY[phase]}</p>
@@ -98,14 +97,14 @@ export function SuspensionExplanation() {
       <PhaseButtons current={phase} />
 
       <section aria-label="Response over one lap" className="flex flex-col gap-2">
-        <p className="eyebrow">Body vs wheel · one lap</p>
+        <ExplainHeading>Body and wheel movement</ExplainHeading>
         <ResponseChart />
         <p className="text-xs leading-relaxed text-steel-400">{responseVerdict(response)}</p>
       </section>
 
       <LiveStateTable />
       <ScenarioList />
-      <DeeperTopics />
+      <DeeperLessons topicIds={DEEPER_TOPIC_IDS} />
     </div>
   )
 }
@@ -114,10 +113,10 @@ function Callout({ tone, title, testId, children }: { tone: 'danger' | 'amber'; 
   const Icon = tone === 'danger' ? AlertTriangle : CircleDot
   return (
     <div
-      className={cn('mt-3 rounded-lg border p-3', tone === 'danger' ? 'border-danger/35 bg-danger/[0.07]' : 'border-amber/30 bg-amber/[0.06]')}
+      className={cn('mt-3 rounded-lg p-3', tone === 'danger' ? 'bg-danger/[0.08]' : 'bg-amber/[0.08]')}
       data-testid={testId}
     >
-      <p className={cn('eyebrow flex items-center gap-1.5', tone === 'danger' ? 'text-danger' : 'text-amber')}>
+      <p className={cn('flex items-center gap-1.5 text-xs font-medium', tone === 'danger' ? 'text-danger' : 'text-amber')}>
         <Icon className="size-3.5" aria-hidden />
         {title}
       </p>
@@ -145,8 +144,7 @@ function PhaseButtons({ current }: { current: ResponsePhase }) {
               active ? 'border-amber/60 bg-amber/10 text-paper' : 'border-line/[0.08] text-steel-300 hover:border-cyan/40 hover:text-paper',
             )}
           >
-            <span className="font-mono text-[11px] text-steel-400">{i + 1}</span>
-            {c?.label ?? id}
+            {i + 1}. {c?.label ?? id}
           </button>
         )
       })}
@@ -171,7 +169,7 @@ function ScenarioList() {
   const active = useLab(activeScenario)
   return (
     <section aria-label="Try a scenario">
-      <p className="eyebrow mb-1.5">Try a scenario</p>
+      <ExplainHeading className="mb-1.5">Try a scenario</ExplainHeading>
       <ul className="grid gap-1.5">
         {SCENARIO_CUE_IDS.map((id) => {
           const c = cues.find((x) => x.id === id)
@@ -221,72 +219,33 @@ function LiveStateTable() {
     set('motion', suspensionMotionLabel(f.pose.travelVelocity))
   })
   return (
-    <table ref={root} className="w-full text-sm" data-testid="suspension-live-state">
-      <caption className="eyebrow mb-1.5 text-left">Live state · illustrative model</caption>
-      <tbody className="divide-y divide-line/[0.05]">
-        <Row label="Body" hint="from ride height">
-          <Value cell="body" />
-        </Row>
-        <Row label="Wheel centre" hint="from ride height">
-          <Value cell="wheel" />
-        </Row>
-        <Row label="Suspension travel" hint="wheel relative to body">
-          <Value cell="travel" />
-        </Row>
-        <Row label="Suspension">
-          <Value cell="motion" />
-        </Row>
-        <Row label="Tyre load">
-          <Value cell="load" />
-        </Row>
-        <Row label="Tyre force">
-          <Value cell="force" />
-        </Row>
-        <Row label="Coil-over length" hint="eye to top mount">
-          <Value cell="spring" />
-        </Row>
-        <Row label="Camber change" hint="− = top of wheel leans in">
-          <Value cell="camber" />
-        </Row>
-      </tbody>
-    </table>
+    <LiveTable ref={root} testId="suspension-live-state">
+      <LiveRow label="Body" hint="from ride height">
+        <Value cell="body" />
+      </LiveRow>
+      <LiveRow label="Wheel centre" hint="from ride height">
+        <Value cell="wheel" />
+      </LiveRow>
+      <LiveRow label="Suspension travel" hint="wheel relative to body">
+        <Value cell="travel" />
+      </LiveRow>
+      <LiveRow label="Suspension">
+        <Value cell="motion" />
+      </LiveRow>
+      <LiveRow label="Tyre load">
+        <Value cell="load" />
+      </LiveRow>
+      <LiveRow label="Tyre force">
+        <Value cell="force" />
+      </LiveRow>
+      <LiveRow label="Coil-over length" hint="eye to top mount">
+        <Value cell="spring" />
+      </LiveRow>
+      <LiveRow label="Camber change" hint="− = top of wheel leans in">
+        <Value cell="camber" />
+      </LiveRow>
+    </LiveTable>
   )
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <tr>
-      <th scope="row" className="py-1.5 pr-3 text-left align-top font-normal text-steel-400">
-        {label}
-        {hint && <span className="block font-mono text-[10px] text-steel-500">{hint}</span>}
-      </th>
-      <td className="py-1.5 text-right align-top text-steel-300">{children}</td>
-    </tr>
-  )
-}
-
-const Value = ({ cell }: { cell: Cell }) => <span data-cell={cell} className="font-mono tabular-nums text-paper" />
-
-function DeeperTopics() {
-  const { pathname } = useLocation()
-  const topics = DEEPER_TOPIC_IDS.map((id) => getTopic(id)).filter((t): t is Topic => t !== undefined && pathname !== `/topics/${t.slug}`)
-  if (topics.length === 0) return null
-  return (
-    <nav aria-label="Deeper lessons">
-      <p className="eyebrow mb-1.5">Go deeper</p>
-      <ul className="flex flex-col gap-1 pointer-coarse:gap-2">
-        {topics.map((t) => (
-          <li key={t.id}>
-            <Link
-              to={`/topics/${t.slug}`}
-              className="relative hit-area group flex min-h-10 items-center justify-between gap-2 rounded-md border border-line/[0.06] px-3 text-sm text-steel-300 transition-colors hover:border-cyan/40 hover:text-paper"
-            >
-              {t.title}
-              <ArrowRight className="size-4 text-steel-500 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
+const Value = ({ cell }: { cell: Cell }) => <span data-cell={cell} className="tabular-nums text-paper" />

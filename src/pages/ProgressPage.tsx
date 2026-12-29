@@ -1,11 +1,9 @@
 import { CertificatesSection } from '@/features/certificate/CertificatesSection'
 import { useMemo, type ReactNode } from 'react'
-import { ArrowRight, BookmarkX, CircleCheck, HardDrive, Route, Trash2 } from 'lucide-react'
+import { ArrowRight, BookmarkX, ChevronRight, CircleCheck, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
-import { DifficultyMeter } from '@/components/learning/TopicMeta'
-import { DIFFICULTY_LABEL, topicHref } from '@/components/learning/labels'
+import { topicHref } from '@/components/learning/labels'
 import { useDocumentTitle } from '@/components/learning/useDocumentTitle'
-import { AnimatedNumber } from '@/components/ui/animated-number'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { clearAllProgress, removeBookmark } from '@/features/progress/actions'
@@ -14,6 +12,7 @@ import { GettingStarted } from '@/features/progress/GettingStarted'
 import { PracticeButton } from '@/features/practice/PracticeButton'
 import { useCourseNextUp } from '@/features/course-navigation/useCourseNextUp'
 import { PathAction } from '@/features/progress/PathAction'
+import { displayPathTitle } from '@/features/home/homeData'
 import { resolveCurrentPathProgress, resolveNextPathProgress, resolvePathProgress, type PathProgress } from '@/features/progress/paths'
 import { formatDate, formatRelativeTime } from '@/features/progress/time'
 import { getTopic, learningPaths, topics } from '@/lib/content'
@@ -71,125 +70,83 @@ export default function ProgressPage() {
   const termsToRevisit = useMemo(() => glossary.filter((e) => practice[e.slug] && !practice[e.slug]!.known), [practice])
   const averageBest = quizRows.length ? Math.round((quizRows.reduce((s, r) => s + r.score / r.total, 0) / quizRows.length) * 100) : null
   const hasAny = recentTopics.length + completedTopics.length + bookmarkTopics.length + quizRows.length > 0
-  const activePathId = nextUp.route?.path?.path.id
-  const activePath = paths.find((item) => item.path.id === activePathId)
+  const isStarted = (p: PathProgress) => p.completed > 0 || recent.some((item) => p.path.topicIds.includes(item.topicId))
+  const currentCourse = paths.find((p) => p.path.id === currentPath?.path.id)
+  const otherCourses = paths.filter((p) => p !== currentCourse)
+  const courseCard = (p: PathProgress, current = false) => (
+    <CourseCard
+      progress={p}
+      completed={completed}
+      current={current}
+      started={isStarted(p)}
+      nextPath={!p.next ? resolveNextPathProgress(learningPaths, p.path.id, getTopic, completed) : undefined}
+    />
+  )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:py-6">
+    <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:py-6">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <p className="eyebrow">My progress</p>
-          <h1 className="mt-1 text-2xl font-semibold text-paper sm:text-3xl">Your learning so far</h1>
-        </div>
-        <ClearAllButton disabled={!hasAny} />
+        <h1 className="text-2xl font-semibold text-paper sm:text-3xl">My progress</h1>
+        <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          <Stat label="Lessons completed" value={`${completedTopics.length} of ${topics.length}`} />
+          {averageBest !== null && <Stat label="Quizzes taken" value={quizRows.length} />}
+          {averageBest !== null && <Stat label="Average quiz score" value={`${averageBest}%`} />}
+        </dl>
       </header>
 
-      <details className="mt-2 max-w-3xl text-xs text-steel-400">
-        <summary className="relative hit-area w-fit cursor-pointer py-1 hover:text-paper">
-          <span className="inline-flex items-center gap-2 align-middle"><HardDrive aria-hidden className="size-3.5 shrink-0 text-cyan" /> Local to this browser · storage details</span>
-        </summary>
-        <p className="mt-2 rounded-lg border border-line/[0.07] bg-graphite-900/60 px-3 py-2 leading-relaxed text-steel-300">
-          Progress is stored only in this browser on this device. There is no account and nothing is sent to a server, so it does not sync between
-          devices and is lost if you clear site data.
-        </p>
-      </details>
-
-      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12" data-testid="progress-overview">
-        {nextUp.route && (
-          <section aria-labelledby="current-course-heading" className="panel min-w-0 border-nav-learn/20 p-3 sm:p-4 lg:col-span-8">
-            <h2 id="current-course-heading" className="eyebrow text-nav-learn">Current course</h2>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-lg font-semibold text-paper">{nextUp.route.title}</h3>
-                <p className="mt-1 text-sm text-steel-300">{nextUp.route.completed} of {nextUp.route.topics.length} lessons complete</p>
-                <Progress value={nextUp.route.topics.length ? Math.round((nextUp.route.completed / nextUp.route.topics.length) * 100) : 0} aria-label={`${nextUp.route.title} progress`} className="mt-2 h-1.5 bg-graphite-700" />
-              </div>
-              <div className="min-w-0 sm:max-w-72">
-                {activePath ? (
-                  <PathAction progress={activePath} started={activePath.completed > 0 || recent.some((item) => activePath.path.topicIds.includes(item.topicId))} nextPath={!activePath.next ? resolveNextPathProgress(learningPaths, activePath.path.id, getTopic, completed) : undefined} />
-                ) : nextUp.topic ? (
+      <div className="mt-5" data-testid="progress-overview">
+        {currentCourse
+          ? courseCard(currentCourse, true)
+          : curriculum && (
+              <section aria-labelledby="all-lessons-heading" className="panel flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div className="min-w-0 flex-1">
+                  <h2 id="all-lessons-heading" className="text-lg font-semibold text-paper">All lessons</h2>
+                  <CourseBar title="All lessons" completed={curriculum.completed} total={curriculum.topics.length} />
+                </div>
+                {nextUp.topic ? (
                   <Button asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2.5 text-left">
                     <Link to={topicHref(nextUp.topic)}>{nextUp.label}: {nextUp.topic.title} <ArrowRight aria-hidden /></Link>
                   </Button>
                 ) : <p className="text-sm text-ok">Every lesson is complete.</p>}
-              </div>
-            </div>
-          </section>
-        )}
-
-        <dl className={cn('grid min-w-0 grid-cols-2 gap-2', nextUp.route ? 'lg:col-span-4' : 'lg:col-span-12 lg:grid-cols-4')}>
-          <Stat label="Lessons completed" value={<AnimatedNumber value={completedTopics.length} />} detail={`of ${topics.length}`} />
-          <Stat label="Bookmarks" value={<AnimatedNumber value={bookmarkTopics.length} />} />
-          <Stat label="Quizzes taken" value={<AnimatedNumber value={quizRows.length} />} />
-          <Stat label="Average best score" value={averageBest === null ? '—' : <><AnimatedNumber value={averageBest} />%</>} />
-        </dl>
+              </section>
+            )}
       </div>
-
-      <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-12" data-testid="progress-workspace">
-        <section aria-labelledby="activity-heading" className="min-w-0 lg:col-span-5">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-1">
-            <h2 id="activity-heading" className="text-sm font-semibold text-paper">Activity</h2>
-            <p className="text-xs text-steel-400">Lessons, quizzes and practice by day</p>
-          </div>
-          <ActivityCalendar />
-        </section>
-        <div className="min-w-0 space-y-3 lg:col-span-7">
-          <GettingStarted variant="page" />
-          <section aria-labelledby="practice-heading" className="panel flex min-w-0 flex-col flex-wrap gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-            <div className="min-w-0 sm:flex-1 sm:basis-48">
-              <h2 id="practice-heading" className="text-sm font-semibold text-paper">Practice</h2>
-              <p className="mt-1 font-display text-xl text-paper"><AnimatedNumber value={termsKnown.length} /> <span className="text-xs text-steel-400">of {glossary.length} terms known</span></p>
-              <p className="mt-1 text-xs text-steel-400">Glossary flashcards; missed terms come back to review.</p>
-            </div>
-            <div className="flex min-w-0 max-w-full flex-wrap gap-2">
-              <PracticeButton entries={glossary} label="Practise all terms" className="h-9" />
-              {termsToRevisit.length > 0 && <PracticeButton entries={termsToRevisit} label={`Revisit ${termsToRevisit.length} to review`} className="h-9" />}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <Block id="certificates" title="Certificates" description="Finish every lesson and take every quiz in a course to earn its certificate.">
-          <CertificatesSection />
-        </Block>
-      </div>
-
-      {paths.length > 0 && (
-        <div className="mt-4">
-          <Block id="paths" title="Learning paths" description="Curated sequences of lessons. Lessons not written yet are skipped and noted.">
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
-              {paths.map((p) => (
-                <li key={p.path.id}>
-                  <PathCard
-                    progress={p}
-                    completed={completed}
-                    current={p.path.id === currentPath?.path.id}
-                    started={p.completed > 0 || recent.some((item) => p.path.topicIds.includes(item.topicId))}
-                    nextPath={!p.next ? resolveNextPathProgress(learningPaths, p.path.id, getTopic, completed) : undefined}
-                  />
-                </li>
-              ))}
-            </ul>
-          </Block>
-        </div>
-      )}
 
       {!hasAny && (
-        <div className="panel mt-4 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
+        <div className="panel mt-3 flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0 flex-1 basis-64">
             <p className="text-paper">Nothing here yet.</p>
-            <p className="mt-1 text-sm text-steel-400">Open a lesson to start tracking. Lessons you view, bookmark, complete or quiz yourself on appear here.</p>
+            <p className="mt-1 text-sm text-steel-400">Lessons you view, bookmark, complete or quiz yourself on appear here.</p>
           </div>
-          <Button asChild className="h-10">
+          <Button asChild variant="outline" className="h-10">
             <Link to="/learn">
-              Browse lessons <ArrowRight aria-hidden />
+              Browse all lessons <ArrowRight aria-hidden />
             </Link>
           </Button>
         </div>
       )}
 
-      <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-12" data-testid="progress-workspace">
+        <section aria-labelledby="activity-heading" className="min-w-0 lg:col-span-5">
+          <h2 id="activity-heading" className="mb-3 text-lg font-semibold text-paper">Activity</h2>
+          <ActivityCalendar />
+        </section>
+        <div className="min-w-0 space-y-8 lg:col-span-7">
+          <GettingStarted variant="page" />
+          <section aria-labelledby="practice-heading" className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="practice-heading" className="text-lg font-semibold text-paper">Practice</h2>
+              <p className="mt-1 text-sm tabular-nums text-steel-300">{termsKnown.length} of {glossary.length} terms known</p>
+            </div>
+            <div className="flex min-w-0 max-w-full flex-wrap gap-2">
+              <PracticeButton entries={glossary} label="Practise all terms" className="h-10" />
+              {termsToRevisit.length > 0 && <PracticeButton entries={termsToRevisit} label={`Revisit ${termsToRevisit.length} to review`} className="h-10" />}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 empty:hidden lg:grid-cols-2">
         {recentTopics.length > 0 && (
           <Block id="recent" title="Recently viewed">
             <TopicList
@@ -212,22 +169,17 @@ export default function ProgressPage() {
             <TopicList
               items={completedTopics.map((c) => ({
                 topic: c.topic,
-                meta: (
-                  <span className="inline-flex items-center gap-1.5 text-ok">
-                    <CircleCheck aria-hidden className="size-3.5" />
-                    <time dateTime={c.at}>{formatDate(c.at)}</time>
-                  </span>
-                ),
+                meta: <time dateTime={c.at}>{formatDate(c.at)}</time>,
               }))}
             />
           </Block>
         )}
 
         {quizRows.length > 0 && (
-          <Block id="quizzes" title="Quiz scores" description="Best attempt per lesson.">
-            <div className="overflow-x-auto rounded-xl border border-line/[0.07]">
+          <Block id="quizzes" title="Quiz scores" description="Your best attempt at each quiz.">
+            <div className="panel overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-graphite-900/80 text-left">
+                <thead className="text-left">
                   <tr>
                     <th scope="col" className="px-4 py-2.5 font-medium text-steel-300">
                       Lesson
@@ -250,11 +202,10 @@ export default function ProgressPage() {
                             {r.topic.title}
                           </Link>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono">
+                        <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">
                           <span className={cn(pct === 100 ? 'text-ok' : pct >= 50 ? 'text-paper' : 'text-amber')}>
                             {r.score}/{r.total}
                           </span>
-                          <span className="ml-2 text-xs text-steel-400">{pct}%</span>
                         </td>
                         <td className="hidden whitespace-nowrap px-4 py-2.5 text-right text-xs text-steel-400 sm:table-cell">
                           <time dateTime={r.at}>{formatDate(r.at)}</time>
@@ -268,18 +219,44 @@ export default function ProgressPage() {
           </Block>
         )}
       </div>
+
+      {otherCourses.length > 0 && (
+        <div className="mt-8">
+          <Block id="paths" title="Other courses">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {otherCourses.map((p) => (
+                <li key={p.path.id}>{courseCard(p)}</li>
+              ))}
+            </ul>
+          </Block>
+        </div>
+      )}
+
+      <div className="mt-8">
+        <Block id="certificates" title="Certificates" description="Finish every lesson and take every quiz in a course to earn its certificate.">
+          <CertificatesSection />
+        </Block>
+      </div>
+
+      <div className="mt-8 border-t border-line/[0.06] pt-6">
+        <Block id="data" title="Your data">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="max-w-2xl text-sm leading-relaxed text-steel-300">
+              Progress is stored only in this browser. It does not sync between devices and is lost if you clear site data.
+            </p>
+            <ClearAllButton disabled={!hasAny} />
+          </div>
+        </Block>
+      </div>
     </div>
   )
 }
 
-function Stat({ label, value, detail }: { label: string; value: ReactNode; detail?: string }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="panel flex min-w-0 flex-col justify-center gap-1 px-3 py-2.5">
-      <dt className="text-xs text-steel-400">{label}</dt>
-      <dd className="font-display text-xl tabular-nums text-paper">
-        {value}
-        {detail && <span className="ml-1 text-sm text-steel-400">{detail}</span>}
-      </dd>
+    <div>
+      <dt className="label">{label}</dt>
+      <dd className="text-base font-medium tabular-nums text-paper">{value}</dd>
     </div>
   )
 }
@@ -298,15 +275,12 @@ function Block({ id, title, description, children }: { id: string; title: string
 
 function TopicList({ items }: { items: { topic: Topic; meta?: ReactNode; action?: ReactNode }[] }) {
   return (
-    <ul className="flex flex-col divide-y divide-line/[0.05] rounded-xl border border-line/[0.07] bg-graphite-900/50">
+    <ul className="panel divide-y divide-line/[0.06] overflow-hidden">
       {items.map(({ topic, meta, action }) => (
-        <li key={topic.id} className="flex items-center gap-3 px-4 py-2">
-          <Link to={topicHref(topic)} className="flex min-h-11 pointer-coarse:min-h-12 min-w-0 flex-1 flex-col justify-center">
-            <span className="truncate text-sm text-paper hover:text-cyan">{topic.title}</span>
-            <span className="mt-0.5 flex items-center gap-3 text-xs text-steel-400">
-              <DifficultyMeter difficulty={topic.difficulty} className="text-[11px] text-steel-400" />
-              {meta}
-            </span>
+        <li key={topic.id} className="flex items-center hover:bg-tint/[0.04]">
+          <Link to={topicHref(topic)} className="group flex min-h-11 pointer-coarse:min-h-12 min-w-0 flex-1 items-center gap-3 px-4 py-2">
+            <span className="min-w-0 flex-1 truncate text-sm text-paper group-hover:text-cyan">{topic.title}</span>
+            {meta && <span className="shrink-0 text-xs text-steel-400">{meta}</span>}
           </Link>
           {action}
         </li>
@@ -330,7 +304,19 @@ function RemoveBookmark({ topic }: { topic: Topic }) {
   )
 }
 
-function PathCard({
+function CourseBar({ title, completed, total }: { title: string; completed: number; total: number }) {
+  return (
+    <>
+      <p className="mt-1 text-sm tabular-nums text-steel-300">
+        {completed} of {total} lessons complete
+      </p>
+      <Progress value={total ? Math.round((completed / total) * 100) : 0} aria-label={`${title} progress`} className="mt-2 h-1.5 bg-graphite-700" />
+    </>
+  )
+}
+
+/** A course: how far along it is, its next lesson, and the full list on demand. The current course holds the page's main action. */
+function CourseCard({
   progress,
   completed,
   current,
@@ -343,59 +329,49 @@ function PathCard({
   started: boolean
   nextPath?: PathProgress
 }) {
-  const { path, topics: list, missing, percent } = progress
+  const { path, topics: list, missing } = progress
   const setCourseId = usePreferences((state) => state.setCourseId)
+  const Heading = current ? 'h2' : 'h3'
+  const title = displayPathTitle(path)
   return (
-    <article className="panel flex h-full min-w-0 flex-col gap-3 p-3 sm:p-4" aria-labelledby={`path-${path.id}`}>
-      <div>
-        <p className="eyebrow flex items-center gap-2">
-          <Route aria-hidden className="size-3.5 text-amber" />
-          {current ? (started ? 'Current path' : 'Suggested starting path') : `${DIFFICULTY_LABEL[path.level]} path`}
-        </p>
-        <h3 id={`path-${path.id}`} className="mt-1.5 text-lg font-semibold text-paper">
-          {path.title}
-        </h3>
-        <p className="mt-1 text-sm leading-relaxed text-steel-400">{path.summary}</p>
-      </div>
-      <div>
-        <div className="mb-1.5 flex justify-between text-xs tabular-nums text-steel-300">
-          <span>
-            {progress.completed} of {progress.total} lessons
-          </span>
-          <span className="font-mono">{percent}%</span>
+    <article className="panel flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5" aria-labelledby={`path-${path.id}`}>
+      <div className={cn('flex flex-col gap-4', current && 'lg:flex-row lg:items-center lg:gap-10')}>
+        <div className="min-w-0 flex-1">
+          <Heading id={`path-${path.id}`} className="text-lg font-semibold text-paper">
+            {title}
+          </Heading>
+          {!current && <p className="mt-1 text-sm leading-relaxed text-steel-400">{path.summary}</p>}
+          <CourseBar title={title} completed={progress.completed} total={progress.total} />
         </div>
-        <Progress value={percent} aria-label={`${path.title} progress`} className="h-1.5 bg-graphite-700" />
+        <PathAction progress={progress} nextPath={nextPath} started={started} primary={current} />
       </div>
-      <ol className="flex flex-col gap-0.5">
-        {list.map((t, i) => {
-          const done = !!completed[t.id]
-          return (
-            <li key={t.id}>
-              <Link to={topicHref(t)} onClick={() => setCourseId(path.id)} className="flex min-h-8 items-center gap-2 rounded-md px-1 text-sm hover:bg-tint/[0.03] pointer-coarse:min-h-12">
-                <span
-                  aria-hidden
-                  className={cn(
-                    'grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[10px]',
-                    done ? 'border-ok/60 bg-ok/10 text-ok' : 'border-line/15 text-steel-400',
-                  )}
-                >
-                  {done ? '✓' : i + 1}
-                </span>
-                <span className={cn('min-w-0 flex-1 truncate', done ? 'text-steel-400' : 'text-paper')}>{t.title}</span>
-                {done && <span className="sr-only">(completed)</span>}
-              </Link>
-            </li>
-          )
-        })}
-      </ol>
-      {missing > 0 && progress.next && (
-        <p className="text-xs text-steel-500">
-          {missing} more {missing === 1 ? 'lesson is' : 'lessons are'} planned for this path and not written yet.
-        </p>
-      )}
-      <div className="mt-auto">
-        <PathAction progress={progress} nextPath={nextPath} started={started} />
-      </div>
+      <details className="group">
+        <summary className="relative hit-area inline-flex min-h-9 w-fit cursor-pointer list-none items-center gap-1.5 text-sm text-steel-300 hover:text-paper [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+          Lessons in this course
+        </summary>
+        <ol className={cn('mt-1 grid grid-cols-1 gap-x-6', current && 'md:grid-cols-2')}>
+          {list.map((t, i) => {
+            const done = !!completed[t.id]
+            return (
+              <li key={t.id}>
+                <Link to={topicHref(t)} onClick={() => setCourseId(path.id)} className="flex min-h-9 items-center gap-2 rounded-md px-1 text-sm hover:bg-tint/[0.05] pointer-coarse:min-h-12">
+                  <span aria-hidden className={cn('grid size-5 shrink-0 place-items-center text-xs tabular-nums', done ? 'text-ok' : 'text-steel-400')}>
+                    {done ? <CircleCheck className="size-4" /> : i + 1}
+                  </span>
+                  <span className={cn('min-w-0 flex-1', done ? 'text-steel-400' : 'text-paper')}>{t.title}</span>
+                  {done && <span className="sr-only">(completed)</span>}
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+        {missing > 0 && progress.next && (
+          <p className="mt-2 text-xs text-steel-400">
+            {missing} more {missing === 1 ? 'lesson is' : 'lessons are'} planned for this course.
+          </p>
+        )}
+      </details>
     </article>
   )
 }
@@ -405,7 +381,7 @@ function ClearAllButton({ disabled }: { disabled: boolean }) {
   return (
     <Button
       variant="outline"
-      className="h-10 self-start border-danger/40 text-danger hover:bg-danger/10 hover:text-danger"
+      className="h-10 border-danger/40 text-danger hover:bg-danger/10 hover:text-danger"
       disabled={disabled}
       // detail is 0 when Enter / Space pressed the button: the button is about to be disabled, so the Undo takes focus.
       onClick={(e) => clearAllProgress({ fromKeyboard: e.detail === 0 })}

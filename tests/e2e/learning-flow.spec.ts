@@ -16,7 +16,7 @@ test.describe('start → finish → next', () => {
     // 1. One obvious place to start, and the header agrees with the hero.
     await open(page, '/')
     await expect(page.getByRole('link', { name: /^Start here: How a Car Works: The Big Picture\. 0 of \d+ lessons complete\./ })).toBeVisible()
-    await page.getByRole('main').getByRole('link', { name: 'Start Learning' }).click()
+    await page.getByRole('main').getByRole('link', { name: 'Start learning' }).click()
     await expect(page).toHaveURL(/\/topics\/how-a-car-works$/)
     await expect(page.getByRole('heading', { level: 1, name: 'How a Car Works: The Big Picture' })).toBeVisible()
 
@@ -61,23 +61,23 @@ test.describe('start → finish → next', () => {
 
     // 8. Next lesson: right place on the route, and the earlier lesson is no longer "open".
     await expect(page).toHaveURL(/\/topics\/four-stroke-cycle$/)
-    const route = page.getByRole('region', { name: 'Your place in this learning route' })
+    const route = page.getByRole('region', { name: 'Your place in this course' })
     await expect(route).toContainText('Step 2 of 9')
     await expect(route).toContainText('After this lesson')
     await expect(route).not.toContainText('still open')
 
     // 9. Refresh: the same state, on the lesson and on the progress page.
     await reload(page)
-    await expect(page.getByRole('link', { name: /1 of \d+ lessons complete/ })).toBeVisible()
+    await expect(page.getByRole('banner').getByRole('link', { name: /1 of \d+ lessons complete/ })).toBeVisible()
     await open(page, '/progress')
     await expect(page.getByRole('main')).toContainText('How a Car Works: The Big Picture')
   })
 
   test('opening a later lesson names what was skipped, instead of calling it "next"', async ({ page }) => {
     await open(page, '/topics/four-stroke-cycle')
-    const route = page.getByRole('region', { name: 'Your place in this learning route' })
+    const route = page.getByRole('region', { name: 'Your place in this course' })
     await expect(route).toContainText('Step 2 of 9')
-    await expect(route.getByRole('link', { name: /After this lesson\s*Torque and Power/ })).toBeVisible()
+    await expect(route.getByRole('link', { name: /After this lesson:\s*Torque and Power/ })).toBeVisible()
     await expect(route).toContainText('An earlier step is still open')
     await expect(route.getByRole('link', { name: 'How a Car Works: The Big Picture' })).toBeVisible()
   })
@@ -117,7 +117,7 @@ test.describe('labs and stories', () => {
     await expect(piston).not.toContainText('— done')
     await page.getByRole('button', { name: /^Piston$/ }).click()
     await expect(piston).toContainText('— done')
-    await expect(page.getByText('Mission complete: Select the piston')).toBeVisible()
+    await expect(page.getByText('Done: Select the piston')).toBeVisible()
 
     // Selecting the spark plug shows who developed it.
     await page.getByRole('button', { name: /^Spark plug$/ }).click()

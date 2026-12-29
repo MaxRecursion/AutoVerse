@@ -2,7 +2,7 @@ import { useId, useMemo, type ReactNode } from 'react'
 import { ArrowRight, ChevronDown, Search, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { CategoryIcon } from '@/components/learning/CategoryIcon'
-import { DIFFICULTIES, DIFFICULTY_LABEL, isDifficulty, sortForLearning, topicHref } from '@/components/learning/labels'
+import { DIFFICULTIES, DIFFICULTY_LABEL, isDifficulty, sortForLearning } from '@/components/learning/labels'
 import { TopicCard } from '@/components/learning/TopicCard'
 import { useDocumentTitle } from '@/components/learning/useDocumentTitle'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,6 @@ import { Switch } from '@/components/ui/switch'
 import { searchSite } from '@/features/search/siteIndex'
 import { categories, getCategory, getTopic, topics } from '@/lib/content'
 import type { Category, Topic } from '@/lib/schemas'
-import { cn } from '@/lib/utils'
 
 const PARAM = { query: 'q', category: 'category', difficulty: 'difficulty', interactive: 'interactive' } as const
 
@@ -73,14 +72,7 @@ export default function TopicIndexPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:py-6">
-      <header className="max-w-3xl">
-        <p className="eyebrow">Learn</p>
-        <h1 className="mt-1 text-2xl font-semibold text-paper sm:text-3xl">Every lesson, one place</h1>
-        <p className="mt-2 text-sm leading-relaxed text-steel-300">
-          {topics.length} {topics.length === 1 ? 'lesson' : 'lessons'} across {categories.length} categories, from first principles to
-          engineering detail. Lessons marked “Interactive 3D” include a working laboratory.
-        </p>
-      </header>
+      <h1 className="text-2xl font-semibold text-paper sm:text-3xl">All lessons</h1>
 
       <FilterBar
         query={query}
@@ -94,34 +86,33 @@ export default function TopicIndexPage() {
 
       <p className="mt-3 text-sm text-steel-400" role="status" aria-live="polite">
         {results.length === 0
-          ? 'No lessons match these filters.'
+          ? 'No lessons match.'
           : filtered
-            ? `${results.length} ${results.length === 1 ? 'lesson matches' : 'lessons match'}.`
-            : `Showing all ${results.length} lessons.`}
+            ? `${results.length} of ${topics.length} lessons`
+            : `${topics.length} lessons in ${categories.length} systems`}
       </p>
 
       {results.length === 0 ? (
         <EmptyResults query={query} onClear={() => update({ query: null, category: null, difficulty: null, interactive: null })} />
       ) : (
-        <div className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2" data-testid="lesson-catalog-grid">
+        <div className="mt-4 flex flex-col gap-8" data-testid="lesson-catalog-grid">
           {groups.map(({ category, topics: list }) => (
-            <section key={category?.id ?? 'other'} aria-labelledby={`group-${category?.id ?? 'other'}`} className={cn('panel min-w-0 p-3', list.length > 3 && 'md:col-span-2')}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line/[0.06] pb-2">
-                <h2 id={`group-${category?.id ?? 'other'}`} className="flex items-center gap-2 text-base font-semibold text-paper">
-                  {category && <CategoryIcon name={category.icon} className="size-4 text-cyan" />}
-                  {category?.title ?? 'Other lessons'}
-                  <span className="font-mono text-xs font-normal text-steel-500">{list.length}</span>
-                </h2>
-                {category && (
-                  <Link to={`/learn/${category.slug}`} className="relative hit-area inline-flex min-h-8 items-center gap-1 text-xs text-steel-300 hover:text-cyan pointer-coarse:min-h-11">
-                    View category <ArrowRight aria-hidden className="size-3.5" />
+            <section key={category?.id ?? 'other'} aria-labelledby={`group-${category?.id ?? 'other'}`} className="min-w-0">
+              <h2 id={`group-${category?.id ?? 'other'}`} className="mb-3 text-lg font-semibold text-paper">
+                {category ? (
+                  <Link to={`/learn/${category.slug}`} className="group relative hit-area inline-flex items-center gap-2 hover:text-cyan">
+                    <CategoryIcon name={category.icon} className="size-[18px] text-steel-400 group-hover:text-cyan" />
+                    {category.title}
+                    <ArrowRight aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
                   </Link>
+                ) : (
+                  'Other lessons'
                 )}
-              </div>
-              <ul className={cn('grid grid-cols-1 gap-2', list.length > 3 ? 'sm:grid-cols-2 xl:grid-cols-3' : list.length > 1 && 'sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2')}>
+              </h2>
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((t) => (
                   <li key={t.id}>
-                    <TopicCard topic={t} className="gap-2 rounded-lg border-line/[0.05] bg-graphite-950/35 p-3" />
+                    <TopicCard topic={t} />
                   </li>
                 ))}
               </ul>
@@ -129,11 +120,6 @@ export default function TopicIndexPage() {
           ))}
         </div>
       )}
-
-      <div className="mt-6 grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <CategoryDirectory counts={counts} />
-        <AtoZIndex />
-      </div>
     </div>
   )
 }
@@ -154,7 +140,7 @@ function FilterBar({ query, categoryId, difficulty, interactiveOnly, filtered, c
     <form
       role="search"
       aria-label="Filter lessons"
-      className="panel mt-4 grid grid-cols-2 gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,180px)_minmax(0,150px)_auto] lg:items-end"
+      className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,180px)_minmax(0,150px)_auto] lg:items-end"
       onSubmit={(e) => {
         // Results update as you type; submitting just dismisses the on-screen keyboard.
         e.preventDefault()
@@ -175,13 +161,13 @@ function FilterBar({ query, categoryId, difficulty, interactiveOnly, filtered, c
             placeholder="e.g. camshaft, torque, brake fluid"
             autoComplete="off"
             enterKeyHint="search"
-            className="h-9 pointer-coarse:h-11 w-full rounded-md border border-line/10 bg-graphite-950 pl-9 pr-3 text-base text-paper placeholder:text-steel-500 focus-visible:border-cyan/60 sm:text-sm"
+            className="h-9 pointer-coarse:h-11 w-full rounded-md border border-line/10 bg-graphite-950 pl-9 pr-3 text-base text-paper placeholder:text-steel-400 focus-visible:border-cyan/60 sm:text-sm"
           />
         </div>
       </div>
 
-      <FilterSelect id={`${uid}-cat`} label="Category" value={categoryId ?? ''} onChange={(v) => onChange({ category: v || null })}>
-        <option value="">All categories</option>
+      <FilterSelect id={`${uid}-cat`} label="System" value={categoryId ?? ''} onChange={(v) => onChange({ category: v || null })}>
+        <option value="">All systems</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
             {c.title} ({counts.get(c.id) ?? 0})
@@ -201,7 +187,7 @@ function FilterBar({ query, categoryId, difficulty, interactiveOnly, filtered, c
       <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 lg:col-span-1 lg:min-h-9 lg:justify-start">
         <label htmlFor={`${uid}-int`} className="flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-sm text-steel-300">
           <Switch id={`${uid}-int`} checked={interactiveOnly} onCheckedChange={(v) => onChange({ interactive: v ? '1' : null })} />
-          Interactive 3D only
+          With a 3D lab
         </label>
         {filtered && (
           <Button
@@ -211,7 +197,7 @@ function FilterBar({ query, categoryId, difficulty, interactiveOnly, filtered, c
             className="h-9 text-steel-300"
             onClick={() => onChange({ query: null, category: null, difficulty: null, interactive: null })}
           >
-            <X aria-hidden /> Clear
+            <X aria-hidden /> Clear filters
           </Button>
         )}
       </div>
@@ -243,86 +229,11 @@ function FilterSelect({ id, label, value, onChange, children }: { id: string; la
 function EmptyResults({ query, onClear }: { query: string; onClear: () => void }) {
   return (
     <div className="panel mt-4 flex flex-col items-start gap-3 p-6">
-      <p className="text-paper">{query.trim() ? `Nothing found for “${query.trim()}”.` : 'No lessons fit this combination of filters yet.'}</p>
-      <p className="text-sm text-steel-400">Try a broader term, another category, or clear the filters. New lessons are added regularly.</p>
+      <p className="text-paper">{query.trim() ? `Nothing found for “${query.trim()}”.` : 'No lessons fit these filters.'}</p>
+      <p className="text-sm text-steel-400">Try a broader term or another system.</p>
       <Button variant="outline" className="h-10" onClick={onClear}>
         Clear search and filters
       </Button>
     </div>
-  )
-}
-
-function CategoryDirectory({ counts }: { counts: Map<string, number> }) {
-  return (
-    <section aria-labelledby="categories-heading" className="panel min-w-0 p-4">
-      <h2 id="categories-heading" className="text-lg font-semibold text-paper">
-        Browse by category
-      </h2>
-      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {categories.map((c) => {
-          const n = counts.get(c.id) ?? 0
-          return (
-            <li key={c.id}>
-              <Link
-                to={`/learn/${c.slug}`}
-                className="group flex min-h-10 items-center gap-2 rounded-md border border-line/[0.06] bg-graphite-950/35 px-2.5 py-2 transition-colors hover:border-cyan/35 pointer-coarse:min-h-11"
-              >
-                <CategoryIcon name={c.icon} className="size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
-                <span className="min-w-0 flex-1 truncate text-sm text-paper">{c.title}</span>
-                <span className={cn('font-mono text-xs', n ? 'text-steel-400' : 'text-steel-500')}>{n ? `${n}` : 'soon'}</span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-function AtoZIndex() {
-  const letters = useMemo(() => {
-    const m = new Map<string, Topic[]>()
-    for (const t of [...topics].sort((a, b) => a.title.localeCompare(b.title))) {
-      const first = t.title.trim().charAt(0).toUpperCase()
-      const key = /[A-Z]/.test(first) ? first : '#'
-      m.set(key, [...(m.get(key) ?? []), t])
-    }
-    return [...m.entries()]
-  }, [])
-  if (!letters.length) return null
-
-  return (
-    <section aria-labelledby="az-heading" className="panel min-w-0 p-4">
-      <h2 id="az-heading" className="text-lg font-semibold text-paper">
-        A–Z index
-      </h2>
-      <nav aria-label="A to Z letters" className="mt-3 flex flex-wrap gap-1">
-        {letters.map(([letter]) => (
-          <a
-            key={letter}
-            href={`#az-${letter}`}
-            className="relative hit-area grid size-9 place-items-center rounded-md border border-line/[0.06] pointer-coarse:size-11 font-mono text-xs text-steel-300 hover:border-cyan/40 hover:text-cyan"
-          >
-            {letter}
-          </a>
-        ))}
-      </nav>
-      <div className="mt-3 gap-4 sm:columns-2 xl:columns-3">
-        {letters.map(([letter, list]) => (
-          <div key={letter} id={`az-${letter}`} className="mb-5 scroll-mt-20 break-inside-avoid">
-            <h3 className="font-mono text-xs text-cyan">{letter}</h3>
-            <ul className="mt-1.5">
-              {list.map((t) => (
-                <li key={t.id}>
-                  <Link to={topicHref(t)} className="flex min-h-9 pointer-coarse:min-h-12 items-center text-sm text-steel-300 hover:text-paper">
-                    {t.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
   )
 }

@@ -241,19 +241,18 @@ export function Braking2D({ variant = 'panel' }: Braking2DProps) {
   return (
     <div className="flex flex-col gap-4" data-testid="braking-2d-panel">
       <figure className="flex flex-col gap-2">
-        <div className="rounded-lg border border-line/[0.06] bg-graphite-950 bg-blueprint p-2">
+        <div className="rounded-lg bg-graphite-950 p-2">
           <BrakeDrawing state={st} plan={plan} className="w-full" />
         </div>
         <figcaption className="text-xs leading-snug text-steel-400">
-          Schematic, not to scale: pad clearance and pedal travel are exaggerated, and the fluid and disc colours are a conceptual pressure and heat map. Select a
-          part to see what it does.
+          Not to scale. Colour shows fluid pressure and disc heat. Select a part to see what it does.
         </figcaption>
       </figure>
       <dl className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
         {readouts.map(([k, v]) => (
           <div key={k}>
-            <dt className="eyebrow">{k}</dt>
-            <dd className="font-mono tabular-nums text-paper">{v}</dd>
+            <dt className="label">{k}</dt>
+            <dd className="tabular-nums text-paper">{v}</dd>
           </div>
         ))}
       </dl>
@@ -261,7 +260,7 @@ export function Braking2D({ variant = 'panel' }: Braking2DProps) {
         <span className="font-medium text-paper">ABS valves:</span> {VALVE_LABEL[st.absValve]}
       </p>
       {selected && (
-        <p className="rounded-lg border border-cyan/30 bg-cyan/[0.05] p-3 text-sm leading-relaxed text-steel-300">
+        <p className="rounded-lg bg-cyan/[0.06] p-3 text-sm leading-relaxed text-steel-300">
           <span className="font-medium text-cyan">{selected.name}.</span> {selected.description}
         </p>
       )}

@@ -1,10 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { labs } from '@/features/labs/registry'
 import { resolvePathProgress } from '@/features/progress/paths'
-import { OPEN_SEARCH_EVENT, type OpenSearchDetail } from '@/features/search/events'
 import { categories, getTopic, learningPaths } from '@/lib/content'
 import HomePage from '@/pages/HomePage'
 import { useProgress } from '@/stores/progress'
@@ -38,14 +36,12 @@ afterEach(() => vi.restoreAllMocks())
 describe('HomePage', () => {
   it('features the sound lab alongside learning and the lazy engine', async () => {
     renderHome()
-    expect(screen.getByRole('heading', { level: 1, name: 'See it move. Hear it fire.' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open Engine Sound Lab' })).toHaveAttribute('href', '/sound-lab')
-    expect(screen.getByRole('link', { name: 'Compare production engines' })).toHaveAttribute('href', '/sound-lab')
-    expect(screen.getByRole('link', { name: 'Explore the Car' })).toHaveAttribute('href', '/explore')
+    expect(screen.getByRole('heading', { level: 1, name: 'See and hear how cars work' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the Sound Lab' })).toHaveAttribute('href', '/sound-lab')
 
     const path = pickBeginnerPath(learningPaths)!
     const expectedStart = startLearningHref(resolvePathProgress(path, getTopic, {}).next)
-    expect(screen.getByRole('link', { name: 'Start Learning' })).toHaveAttribute('href', expectedStart)
+    expect(screen.getByRole('link', { name: 'Start learning' })).toHaveAttribute('href', expectedStart)
 
     expect(await screen.findByTestId('engine-hero')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open the engine lab' })).toHaveAttribute('href', '/labs/engine')
@@ -59,12 +55,12 @@ describe('HomePage', () => {
     useProgress.setState({ completed: { [first.id]: '2026-01-01T00:00:00.000Z' } })
     renderHome()
     const expected = startLearningHref(resolvePathProgress(path, getTopic, { [first.id]: 'x' }).next)
-    expect(screen.getByRole('link', { name: 'Continue Learning' })).toHaveAttribute('href', expected)
+    expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', expected)
   })
 
   it('links every category with its lesson count', () => {
     renderHome()
-    const section = screen.getByRole('region', { name: 'Take the car apart, system by system' })
+    const section = screen.getByRole('region', { name: 'Lessons by system' })
     const hrefs = within(section)
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'))
@@ -76,7 +72,7 @@ describe('HomePage', () => {
 
   it('features every registered lab with a link to it', () => {
     renderHome()
-    const section = screen.getByRole('region', { name: 'Run the machinery yourself' })
+    const section = screen.getByRole('region', { name: '3D labs' })
     for (const lab of labs.slice(0, 4)) {
       expect(within(section).getByRole('link', { name: lab.title })).toHaveAttribute('href', `/labs/${lab.id}`)
     }
@@ -95,30 +91,15 @@ describe('HomePage', () => {
     )
   })
 
-  it('opens the search palette, optionally pre-filled', async () => {
-    const user = userEvent.setup()
-    const events: (string | undefined)[] = []
-    const onOpen = (e: Event) => events.push((e as CustomEvent<OpenSearchDetail>).detail.query)
-    window.addEventListener(OPEN_SEARCH_EVENT, onOpen)
-    try {
-      renderHome()
-      await user.click(screen.getByRole('button', { name: /Search lessons, labs and parts/ }))
-      await user.click(screen.getByRole('button', { name: 'Search for Piston' }))
-      expect(events).toEqual([undefined, 'Piston'])
-    } finally {
-      window.removeEventListener(OPEN_SEARCH_EVENT, onOpen)
-    }
-  })
-
   it('shows recent lessons only after a lesson has been viewed', () => {
     const topic = getTopic('four-stroke-cycle')!
     const { unmount } = renderHome()
-    expect(screen.queryByRole('region', { name: 'Your recent lessons' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Recently viewed' })).toBeNull()
     unmount()
 
     act(() => useProgress.setState({ recent: [{ topicId: topic.id, at: new Date().toISOString() }, { topicId: 'not-a-topic', at: '' }] }))
     renderHome()
-    const section = screen.getByRole('region', { name: 'Your recent lessons' })
+    const section = screen.getByRole('region', { name: 'Recently viewed' })
     expect(within(section).getByRole('link', { name: new RegExp(topic.title) })).toHaveAttribute('href', `/topics/${topic.slug}`)
     expect(within(section).getAllByRole('listitem')).toHaveLength(1)
   })
@@ -130,7 +111,7 @@ describe('HomePage', () => {
 
     // Hero, header-style next-up caption and the path card all agree: continue where you were,
     // rather than sending the learner back to the first unfinished step of the path.
-    expect(screen.getByRole('link', { name: 'Continue Learning' })).toHaveAttribute('href', `/topics/${recentTopic.id}`)
+    expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', `/topics/${recentTopic.id}`)
     const pathSection = screen.getByRole('region', { name: 'Inside the engine' })
     expect(within(pathSection).getByRole('link', { name: new RegExp(`Continue with ${recentTopic.title}`) })).toHaveAttribute('href', `/topics/${recentTopic.id}`)
   })

@@ -42,7 +42,7 @@ export function LessonComponents({ components, store, onLocate }: LessonComponen
             data-anchor
             className={cn(
               'flex flex-col rounded-xl border transition-colors',
-              selected ? 'border-cyan/50 bg-cyan/[0.05]' : 'border-line/[0.07] bg-graphite-900/60',
+              selected ? 'border-cyan/50 bg-cyan/[0.05]' : 'border-line/[0.08] bg-graphite-900/60 hover:border-cyan/40',
             )}
           >
             <button
@@ -61,7 +61,7 @@ export function LessonComponents({ components, store, onLocate }: LessonComponen
                 />
               </span>
               <span className="text-sm leading-relaxed text-steel-400">{c.description}</span>
-              <span className="sr-only">{store ? (selected ? 'Selected in the 3D scene.' : 'Select to highlight in the 3D scene.') : ''}</span>
+              <span className="sr-only">{store ? (selected ? 'Selected in the 3D lab.' : 'Select to highlight in the 3D lab.') : ''}</span>
             </button>
 
             {selected && (hasDetail || (store && onLocate)) && (
@@ -71,7 +71,7 @@ export function LessonComponents({ components, store, onLocate }: LessonComponen
                   <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
                     {c.annotations.map((a) => (
                       <div key={a.label} className="contents">
-                        <dt className="annotation pt-0.5 text-steel-400">{a.label}</dt>
+                        <dt className="text-steel-400">{a.label}</dt>
                         <dd className="text-steel-300">{a.text}</dd>
                       </div>
                     ))}

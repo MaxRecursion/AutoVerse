@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { open, reload } from './helpers'
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Course navigation', exact: true })
-const articleRoute = (page: Page) => page.locator('main').getByRole('region', { name: 'Your place in this learning route', includeHidden: true })
+const articleRoute = (page: Page) => page.locator('main').getByRole('region', { name: 'Your place in this course', includeHidden: true })
 const preferences = (page: Page) => page.evaluate(() => localStorage.getItem('autoverse.preferences'))
 
 async function panel(page: Page) {

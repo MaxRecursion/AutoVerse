@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { searchSite } from '@/features/search/siteIndex'
 import { categories, getTopic, learningPaths, topics } from '@/lib/content'
 import type { LearningPath, Topic } from '@/lib/schemas'
 import {
-  SEARCH_SUGGESTIONS,
   categoryTiles,
   displayPathTitle,
   pickBeginnerPath,
   queryFromPath,
   resolveRecent,
   startLearningHref,
-  totalMinutes,
 } from './homeData'
 
 const path = (p: Partial<LearningPath> & Pick<LearningPath, 'id'>): LearningPath => ({
@@ -78,15 +75,10 @@ describe('resolveRecent', () => {
   })
 })
 
-describe('startLearningHref / totalMinutes', () => {
+describe('startLearningHref', () => {
   it('links to the next lesson or the lesson index', () => {
     expect(startLearningHref({ slug: 'how-a-car-works' })).toBe('/topics/how-a-car-works')
     expect(startLearningHref(undefined)).toBe('/learn')
-  })
-
-  it('sums durations', () => {
-    expect(totalMinutes([{ estimatedDuration: 8 }, { estimatedDuration: 12 }])).toBe(20)
-    expect(totalMinutes([])).toBe(0)
   })
 })
 
@@ -105,11 +97,5 @@ describe('queryFromPath', () => {
 
   it('caps very long queries', () => {
     expect(queryFromPath(`/${'word-'.repeat(40)}`).length).toBeLessThanOrEqual(60)
-  })
-})
-
-describe('SEARCH_SUGGESTIONS', () => {
-  it.each(SEARCH_SUGGESTIONS)('“%s” finds something', (q) => {
-    expect(searchSite(q).length).toBeGreaterThan(0)
   })
 })

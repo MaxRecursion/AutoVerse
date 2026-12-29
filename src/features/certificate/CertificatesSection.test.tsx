@@ -10,13 +10,12 @@ const renderSection = () => render(<MemoryRouter><CertificatesSection /></Memory
 describe('CertificatesSection', () => {
   beforeEach(() => useProgress.getState().clearAll())
 
-  it('shows every course with its progress and the next step towards it', () => {
+  it('shows every course with its progress and what is still needed', () => {
     renderSection()
     const courses = getCourses()
     expect(screen.getAllByRole('article')).toHaveLength(courses.length)
     const first = within(screen.getByRole('article', { name: `Certificate: ${courses[0]!.title}` }))
     expect(first.getByText(new RegExp(`0 of ${courses[0]!.topics.length} lessons`))).toBeInTheDocument()
-    expect(first.getByRole('link', { name: new RegExp(`^Next lesson: ${courses[0]!.topics[0]!.title}`) })).toBeInTheDocument()
     expect(first.getByRole('link', { name: 'What’s needed' })).toHaveAttribute('href', `/certificate/${courses[0]!.id}`)
     expect(screen.queryByRole('link', { name: 'View certificate' })).not.toBeInTheDocument()
   })

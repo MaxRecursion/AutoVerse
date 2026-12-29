@@ -200,7 +200,7 @@ export function FiringRing({ events, bus, reduced }: FiringRingProps) {
       })}
 
       <circle cx={C} cy={C} r={4} className="fill-paper/60" />
-      <text x={C} y={C + 22} textAnchor="middle" className="fill-steel-400 font-mono text-[9px] uppercase tracking-widest">
+      <text x={C} y={C + 22} textAnchor="middle" className="fill-steel-400 text-[10px]">
         720° cycle
       </text>
     </svg>

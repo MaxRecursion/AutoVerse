@@ -28,7 +28,7 @@ describe('LabMissions', () => {
 
   it('starts at zero and lists what to try', () => {
     setup()
-    expect(screen.getByRole('button', { name: /lab missions/i })).toHaveTextContent(`0/${MISSIONS.engine!.length}`)
+    expect(screen.getByRole('button', { name: /things to try/i })).toHaveTextContent(`0 of ${MISSIONS.engine!.length} done`)
     expect(screen.getByText('Select the piston')).toBeInTheDocument()
     expect(screen.getByText('Click it in the scene or in the Parts tab.')).toBeInTheDocument()
   })
@@ -39,8 +39,8 @@ describe('LabMissions', () => {
     const list = within(screen.getByTestId('lab-missions'))
     expect(list.getByText('Select the piston').closest('li')).toHaveTextContent('done')
     expect(useProgress.getState().missions.engine).toEqual(['pick-piston'])
-    expect(useToasts.getState().toasts.at(-1)).toMatchObject({ title: 'Mission complete: Select the piston', description: `1 of ${MISSIONS.engine!.length} done.` })
-    expect(screen.getByRole('button', { name: /lab missions/i })).toHaveTextContent(`1/${MISSIONS.engine!.length}`)
+    expect(useToasts.getState().toasts.at(-1)).toMatchObject({ title: 'Done: Select the piston', description: `1 of ${MISSIONS.engine!.length} done.` })
+    expect(screen.getByRole('button', { name: /things to try/i })).toHaveTextContent(`1 of ${MISSIONS.engine!.length} done`)
   })
 
   it('stays silent while the product tour is showing the lab', () => {
@@ -76,14 +76,14 @@ describe('LabMissions', () => {
       store.getState().setExploded(true)
     })
     expect(useProgress.getState().missions.engine).toHaveLength(MISSIONS.engine!.length)
-    expect(useToasts.getState().toasts.filter((t) => t.title === 'All missions complete')).toHaveLength(1)
+    expect(useToasts.getState().toasts.filter((t) => t.title === 'Everything in this lab tried')).toHaveLength(1)
   })
 
   it('stays out of the way once finished, and can be reopened', async () => {
     const user = userEvent.setup()
     useProgress.setState({ missions: { engine: MISSIONS.engine!.map((m) => m.id) } })
     setup()
-    const toggle = screen.getByRole('button', { name: /lab missions/i })
+    const toggle = screen.getByRole('button', { name: /things to try/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')

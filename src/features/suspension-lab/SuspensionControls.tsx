@@ -32,16 +32,16 @@ export function SuspensionControls() {
         onClick={() => setOpen((o) => !o)}
       >
         <SlidersHorizontal className="size-4 shrink-0 text-cyan" aria-hidden />
-        <span className="eyebrow shrink-0">Setup</span>
+        <span className="label shrink-0">Setup</span>
         <span className="min-w-0 flex-1 truncate text-xs text-steel-300">
-          {roadLabel(settings.road)} · {dampingLabel(settings.damping)} · {settings.springRate} N/mm
+          {roadLabel(settings.road)}, {dampingLabel(settings.damping).toLowerCase()} damper, {settings.springRate} N/mm
         </span>
         {open ? <ChevronDown className="size-4 shrink-0" aria-hidden /> : <ChevronUp className="size-4 shrink-0" aria-hidden />}
       </button>
 
       <div id={bodyId} className={cn('flex flex-wrap items-end gap-x-4 gap-y-2', open ? 'max-sm:mt-2' : 'max-sm:hidden')}>
         <div className="flex min-w-[8.5rem] flex-col gap-1">
-          <label htmlFor={roadId} className="eyebrow">
+          <label htmlFor={roadId} className="label">
             Road
           </label>
           <select
@@ -59,7 +59,7 @@ export function SuspensionControls() {
         </div>
 
         <fieldset className="flex flex-col gap-1">
-          <legend className="eyebrow mb-1">Damper</legend>
+          <legend className="label mb-1">Damper</legend>
           <div className="flex rounded-md border border-input bg-graphite-850 p-0.5">
             {DAMPING_PRESETS.map((p) => (
               <label key={p.id} className="relative" title={p.summary}>
@@ -87,9 +87,9 @@ export function SuspensionControls() {
 
         <div className="flex min-w-[11rem] flex-1 flex-col gap-1">
           <label htmlFor={springId} className="flex items-baseline justify-between gap-2">
-            <span className="eyebrow">Spring rate</span>
-            <output htmlFor={springId} className="font-mono text-[11px] tabular-nums text-paper">
-              {settings.springRate} N/mm <span className="text-steel-400">· body {formatHz(hz)}</span>
+            <span className="label">Spring rate</span>
+            <output htmlFor={springId} className="text-xs tabular-nums text-paper">
+              {settings.springRate} N/mm <span className="text-steel-400">(body {formatHz(hz)})</span>
             </output>
           </label>
           <input

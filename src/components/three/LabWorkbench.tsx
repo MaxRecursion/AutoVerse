@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Boxes, Eye, EyeOff, Focus, History, PanelBottomClose, PanelBottomOpen, RotateCcw, Tag, View } from 'lucide-react'
+import { Boxes, Eye, EyeOff, Focus, PanelBottomClose, PanelBottomOpen, RotateCcw, Tag, View } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -65,7 +65,7 @@ export function LabWorkbench({
         <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
             {cueLabel && (
-              <span className="panel pointer-events-auto w-fit px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber" aria-live="polite" data-testid="cue-badge">
+              <span className="panel pointer-events-auto w-fit px-2.5 py-1 text-xs font-medium text-paper" aria-live="polite" data-testid="cue-badge">
                 {cueLabel}
               </span>
             )}
@@ -95,13 +95,13 @@ export function LabWorkbench({
       <aside className={workbenchAside} aria-label={`${title} explanation`}>
         <LabMissions />
         <Tabs defaultValue="explain" className="flex min-h-0 flex-1 flex-col gap-0">
-          <div className="flex items-center justify-between gap-2 border-b border-line/[0.06] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/[0.06] px-3 py-2">
             <TabsList>
               <TabsTrigger value="explain">Explain</TabsTrigger>
               <TabsTrigger value="parts" data-tour="lab-parts">Parts</TabsTrigger>
               {extraTab && <TabsTrigger value={extraTab.id}>{extraTab.label}</TabsTrigger>}
             </TabsList>
-            <LevelToggle compact />
+            <LevelToggle />
           </div>
           <TabsContent value="explain" className="min-h-0 flex-1 overflow-y-auto p-4">
             {explanation}
@@ -115,7 +115,12 @@ export function LabWorkbench({
             </TabsContent>
           )}
         </Tabs>
-        {disclaimer && <p className="border-t border-line/[0.06] px-4 py-2 text-[11px] leading-snug text-steel-400">{disclaimer}</p>}
+        {disclaimer && (
+          <details className="max-h-[45%] shrink-0 overflow-y-auto border-t border-line/[0.06] px-4 text-xs leading-relaxed text-steel-400">
+            <summary className="relative hit-area cursor-pointer py-2.5 text-steel-300 hover:text-paper">Simplified teaching model: what differs from a real car</summary>
+            <p className="pb-3">{disclaimer}</p>
+          </details>
+        )}
       </aside>
     </div>
   )
@@ -177,9 +182,8 @@ export function ComponentInspector({ componentIds }: { componentIds: string[] })
   return (
     <div className="flex flex-col gap-3">
       {selected ? (
-        <div className="rounded-lg border border-cyan/30 bg-cyan/[0.06] p-3" aria-live="polite" data-testid="selected-component">
-          <p className="eyebrow text-cyan">Selected</p>
-          <h3 className="mt-1 text-lg font-semibold">{selected.name}</h3>
+        <div className="border-b border-line/[0.06] pb-4" aria-live="polite" data-testid="selected-component">
+          <h3 className="text-lg font-semibold">{selected.name}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-steel-300">
             {level === 'technical' && selected.technical ? selected.technical : selected.description}
           </p>
@@ -187,7 +191,7 @@ export function ComponentInspector({ componentIds }: { componentIds: string[] })
             <dl className="mt-2 grid gap-1">
               {selected.annotations.map((a) => (
                 <div key={a.label} className="flex gap-2 text-xs">
-                  <dt className="annotation shrink-0 text-steel-400">{a.label}</dt>
+                  <dt className="shrink-0 text-steel-400">{a.label}</dt>
                   <dd className="text-steel-300">{a.text}</dd>
                 </div>
               ))}
@@ -197,21 +201,18 @@ export function ComponentInspector({ componentIds }: { componentIds: string[] })
             <Link
               key={p.id}
               to={`/pioneers?focus=${p.id}`}
-              className="relative hit-area mt-2 flex min-h-9 items-center gap-2 rounded-md border border-amber/25 bg-amber/[0.05] px-2.5 py-1.5 text-xs text-amber hover:border-amber/60"
+              className="relative hit-area mt-2 flex min-h-9 w-fit items-center text-xs text-cyan underline-offset-4 hover:underline"
             >
-              <History aria-hidden className="size-3.5 shrink-0" />
-              <span className="min-w-0">
-                History: <span className="font-medium">{p.name}</span>, {p.year}
-              </span>
+              History: {p.name}, {p.year}
             </Link>
           ))}
           {selected.relatedTopicIds.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-x-4">
               {selected.relatedTopicIds.map((tid) => {
                 const t = getTopic(tid)
                 return t ? (
-                  <Link key={tid} to={`/topics/${t.slug}`} className="rounded border border-line/10 px-2 py-0.5 text-xs text-steel-300 hover:border-cyan/50 hover:text-cyan">
-                    {t.title} →
+                  <Link key={tid} to={`/topics/${t.slug}`} className="relative hit-area inline-flex min-h-9 items-center text-xs text-cyan underline-offset-4 hover:underline">
+                    {t.title}
                   </Link>
                 ) : null
               })}
@@ -222,7 +223,7 @@ export function ComponentInspector({ componentIds }: { componentIds: string[] })
         <p className="text-sm text-steel-400">Select a part in the scene or from the list to see what it does.</p>
       )}
 
-      <ul className="flex flex-col divide-y divide-line/[0.05] rounded-lg border border-line/[0.06]">
+      <ul className="flex flex-col divide-y divide-line/[0.05]">
         {componentIds.map((id) => {
           const c = getComponent(id)
           const isHidden = !!hidden[id]

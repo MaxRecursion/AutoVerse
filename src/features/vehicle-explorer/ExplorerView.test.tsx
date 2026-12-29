@@ -29,7 +29,7 @@ describe('ExplorePage', () => {
     const list = screen.getByRole('list', { name: 'Vehicle systems' })
     expect(within(list).getAllByRole('button')).toHaveLength(9)
     // Text alternative: every system in words.
-    const text = screen.getByRole('region', { name: 'The car, system by system' })
+    const text = screen.getByRole('region', { name: 'Every system in words' })
     expect(within(text).getAllByRole('heading', { level: 3 })).toHaveLength(9)
   })
 
@@ -42,7 +42,7 @@ describe('ExplorePage', () => {
     const panel = within(screen.getByTestId('explorer-sheet'))
     expect(panel.getByRole('link', { name: /Disc Brake Laboratory/ })).toHaveAttribute('href', '/labs/braking')
     expect(panel.getByRole('link', { name: /Lesson/ })).toHaveAttribute('href', expect.stringMatching(/^\/topics\//))
-    expect(panel.getByRole('link', { name: /How the systems connect/ })).toHaveAttribute('href', '/map')
+    expect(panel.getByRole('link', { name: /System map/ })).toHaveAttribute('href', '/map')
   })
 
   it('keeps the URL in step with choices made in the panel', async () => {

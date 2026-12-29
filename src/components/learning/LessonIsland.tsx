@@ -11,7 +11,7 @@ import { Check, CircleCheck } from 'lucide-react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import type { Stage, StageSummary } from '@/features/progress/stages'
-import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 import { jumpToSection } from './jumpToSection'
 import { LevelToggle } from './LevelToggle'
@@ -34,7 +34,6 @@ interface LessonIslandProps {
 
 /** Sticky bar under the site header: progress ring and outline, the stages, Finish, and the level switch. */
 export function LessonIsland({ sections, stages, summary, complete, onFinish }: LessonIslandProps) {
-  const mobile = useIsMobile()
   const reduced = usePrefersReducedMotion()
   const [open, setOpen] = useState(false)
   // Where to go once the panel has closed (focus is moved then, not handed back to the ring).
@@ -62,8 +61,8 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
               aria-label={`Lesson progress and outline. ${summary.coreDone} of ${summary.coreTotal} core stages done.`}
               className="tactile relative hit-area grid size-10 shrink-0 place-items-center rounded-full border border-line/[0.1] bg-graphite-850 outline-none transition-colors hover:border-nav-progress/40 focus-visible:ring-2 focus-visible:ring-nav-progress data-[state=open]:border-nav-progress/50"
             >
-              <ProgressRing percent={complete ? 100 : percent} size={32} stroke={3} barClassName={complete ? 'stroke-ok' : 'stroke-nav-progress'} />
-              <span aria-hidden className={cn('absolute font-mono text-[10px] tabular-nums', complete ? 'text-ok' : 'text-steel-300')}>
+              <ProgressRing percent={complete ? 100 : percent} size={38} stroke={3} barClassName={complete ? 'stroke-ok' : 'stroke-nav-progress'} />
+              <span aria-hidden className={cn('absolute text-xs tabular-nums', complete ? 'text-ok' : 'text-steel-300')}>
                 {complete ? <Check className="size-3.5" /> : `${summary.coreDone}/${summary.coreTotal}`}
               </span>
             </button>
@@ -80,10 +79,9 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
                 e.preventDefault()
                 jumpToSection(id, reduced)
               }}
-              className="glass z-[45] max-h-[min(34rem,calc(100dvh-8rem))] w-[min(calc(100vw-1.5rem),25rem)] origin-top-left overflow-y-auto rounded-2xl border border-line/10 p-4 outline-none data-[state=open]:animate-[island-in_170ms_ease-out]"
+              className="z-[45] max-h-[min(34rem,var(--radix-popover-content-available-height))] w-[min(calc(100vw-1.5rem),25rem)] origin-top-left overflow-y-auto rounded-xl border border-line/10 bg-graphite-900 p-4 shadow-lg outline-none data-[state=open]:animate-[island-in_170ms_ease-out]"
             >
-              <p className="eyebrow">Lesson progress</p>
-              <p className="mt-1 font-display text-lg text-paper">
+              <p className="text-base font-semibold text-paper">
                 {complete ? 'Lesson complete' : summary.ready ? 'Ready to finish' : `${summary.coreDone} of ${summary.coreTotal} core stages done`}
               </p>
               <ul className="mt-3 flex flex-col gap-2">
@@ -91,13 +89,13 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
                   <li key={s.id} className="flex items-start gap-2.5 text-sm">
                     <span
                       aria-hidden
-                      className={cn('mt-0.5 grid size-5 shrink-0 place-items-center rounded-full font-mono text-[10px]', s.done ? 'bg-ok/20 text-ok' : 'bg-tint/[0.06] text-steel-300')}
+                      className={cn('grid size-5 shrink-0 place-items-center text-xs tabular-nums', s.done ? 'text-ok' : 'text-steel-400')}
                     >
                       {s.done ? <Check className="size-3" /> : i + 1}
                     </span>
                     <span className={s.done ? 'text-steel-400' : 'text-paper'}>
                       <span className="font-medium">{s.label}</span>
-                      {s.optional && <span className="text-steel-500"> (optional)</span>}
+                      {s.optional && <span className="text-steel-400"> (optional)</span>}
                       <span className="block text-xs text-steel-400">{s.detail}</span>
                     </span>
                   </li>
@@ -105,9 +103,9 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
               </ul>
               <div className="my-4 h-px bg-tint/[0.08]" />
               <nav aria-label="On this page">
-                <p className="eyebrow">On this page</p>
+                <p className="text-sm font-semibold text-paper">On this page</p>
                 <ol className="mt-2 flex flex-col">
-                  {sections.map((s, i) => (
+                  {sections.map((s) => (
                     <li key={s.id}>
                       <button
                         type="button"
@@ -121,8 +119,7 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
                           active === s.id ? 'bg-nav-learn/10 text-nav-learn' : 'text-steel-300 hover:text-paper',
                         )}
                       >
-                        <span className="w-5 font-mono text-[11px] tabular-nums text-steel-500">{String(i + 1).padStart(2, '0')}</span>
-                        {s.title}
+                                                {s.title}
                       </button>
                     </li>
                   ))}
@@ -166,7 +163,7 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
                       <span
                         aria-hidden
                         data-stage-marker
-                        className={cn('grid size-5 shrink-0 place-items-center rounded-full font-mono text-[10px]', s.done ? 'bg-ok/20' : 'navigation-stage-index')}
+                        className={cn('grid size-5 shrink-0 place-items-center rounded-full text-xs tabular-nums', s.done ? 'bg-ok/20' : 'navigation-stage-index')}
                       >
                         {s.done ? <Check className="size-3" /> : i + 1}
                       </span>
@@ -192,13 +189,9 @@ export function LessonIsland({ sections, stages, summary, complete, onFinish }: 
             <Button size="sm" className="h-9 shrink-0" onClick={onFinish}>
               <CircleCheck aria-hidden /> Finish<span className="sr-only sm:not-sr-only"> lesson</span>
             </Button>
-          ) : (
-            <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-steel-400 xl:inline" aria-hidden>
-              {summary.coreDone}/{summary.coreTotal} core
-            </span>
-          )}
+          ) : null}
         </div>
-        <LevelToggle compact={mobile} className="shrink-0" />
+        <LevelToggle className="shrink-0" />
       </div>
     </div>
   )

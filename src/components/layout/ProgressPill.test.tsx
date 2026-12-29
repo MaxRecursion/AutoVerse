@@ -42,7 +42,7 @@ describe('ProgressPill', () => {
     })
     renderPill()
     expect(screen.getByRole('link')).toHaveAttribute('href', '/progress')
-    expect(screen.getByRole('link')).toHaveAccessibleName(/All lessons done/)
+    expect(screen.getByRole('link')).toHaveAccessibleName(/All lessons complete/)
   })
 
   it('follows the open lesson when a direct link leaves the saved course', () => {
@@ -57,7 +57,7 @@ describe('ProgressPill', () => {
     usePreferences.getState().setCourseId('complete-curriculum')
     for (const topic of topics) if (topic.id !== last.id) useProgress.getState().setCompleted(topic.id, true)
     render(<MemoryRouter initialEntries={[`/topics/${last.slug}`]}><ProgressPill /></MemoryRouter>)
-    expect(screen.getByRole('link')).not.toHaveAccessibleName(/All lessons done/)
+    expect(screen.getByRole('link')).not.toHaveAccessibleName(/All lessons complete/)
     expect(screen.getByRole('link')).toHaveAccessibleName(new RegExp(`${topics.length - 1} of ${topics.length} lessons complete`))
   })
 })

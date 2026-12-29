@@ -6,7 +6,7 @@ import { getLab } from '@/features/labs/registry'
 import { getTopic } from '@/lib/content'
 import type { SystemMap } from '@/lib/schemas'
 import { cn } from '@/lib/utils'
-import { GROUP_LABEL, groupOf, nodeLinks, type GraphLayout, type MapLayout } from './systemMapModel'
+import { nodeLinks, type GraphLayout, type MapLayout } from './systemMapModel'
 
 interface SystemMapDetailsProps {
   map: SystemMap
@@ -20,7 +20,7 @@ interface SystemMapDetailsProps {
 }
 
 const ACTION =
-  'group flex min-h-11 pointer-coarse:min-h-12 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-cyan'
+  'group flex min-h-11 pointer-coarse:min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-sm text-paper transition-colors hover:bg-tint/[0.05] focus-visible:outline-2 focus-visible:outline-cyan'
 
 /** What the selected node is, what it connects to, and where to learn more or see it in 3D. */
 export function SystemMapDetails({ map, layout, graph, selectedId, onClear, headingRef, className }: SystemMapDetailsProps) {
@@ -30,24 +30,17 @@ export function SystemMapDetails({ map, layout, graph, selectedId, onClear, head
   if (!placed) {
     return (
       <div className={cn('panel p-4', className)}>
-        <p className="eyebrow">{layout.title}</p>
-        <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-24 font-display text-lg font-semibold text-paper outline-none">
-          Follow the power
+        <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-lg font-semibold text-paper outline-none">
+          {layout.title}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-steel-300">{layout.description}</p>
         {layout.notes.length > 0 && (
-          <ul className="mt-3 grid gap-1.5 text-xs leading-relaxed text-steel-400">
+          <ul className="mt-3 grid list-disc gap-1.5 pl-4 text-sm leading-relaxed text-steel-400 marker:text-steel-500">
             {layout.notes.map((note) => (
-              <li key={note} className="flex gap-2">
-                <span aria-hidden className="mt-1.5 size-1 shrink-0 rounded-full bg-amber" />
-                {note}
-              </li>
+              <li key={note}>{note}</li>
             ))}
           </ul>
         )}
-        <p className="mt-4 rounded-md border border-line/[0.06] bg-graphite-900/50 px-3 py-2 text-xs leading-relaxed text-steel-400">
-          Select any box in the diagram to see what it connects to, open its lesson, or find it in 3D.
-        </p>
       </div>
     )
   }
@@ -65,7 +58,9 @@ export function SystemMapDetails({ map, layout, graph, selectedId, onClear, head
   return (
     <div className={cn('panel p-4', className)} data-testid="map-details">
       <div className="flex items-start justify-between gap-2">
-        <p className="eyebrow text-cyan">{GROUP_LABEL[groupOf(node)]}</p>
+        <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-semibold text-paper outline-none">
+          {node.label}
+        </h2>
         <button
           type="button"
           onClick={onClear}
@@ -75,10 +70,7 @@ export function SystemMapDetails({ map, layout, graph, selectedId, onClear, head
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-semibold text-paper outline-none">
-        {node.label}
-      </h2>
-      <p className="annotation mt-1 text-steel-400">
+      <p className="text-xs tabular-nums text-steel-400">
         {role === 'path'
           ? `Step ${step} of ${steps} in the ${layout.title.toLowerCase()} power flow`
           : role === 'branch'
@@ -105,12 +97,12 @@ export function SystemMapDetails({ map, layout, graph, selectedId, onClear, head
 
       {relations.length > 0 && (
         <>
-          <h3 className="eyebrow mt-4">Connections</h3>
+          <h3 className="mt-4 text-sm font-semibold text-paper">Connections</h3>
           <ul className="mt-2 grid gap-1.5 text-sm">
             {relations.map((l) => (
               <li key={`${l.from}>${l.to}`} className="leading-snug text-steel-300">
                 <span className="text-paper">{l.from === node.id ? `→ ${labelOf(l.to)}` : `← ${labelOf(l.from)}`}</span>
-                <span className="text-steel-400"> — {l.label}</span>
+                <span className="text-steel-400">: {l.label}</span>
               </li>
             ))}
           </ul>
@@ -121,45 +113,45 @@ export function SystemMapDetails({ map, layout, graph, selectedId, onClear, head
 
       {topic && (
         <>
-          <h3 className="eyebrow mt-4">From the lesson</h3>
+          <h3 className="mt-4 text-sm font-semibold text-paper">What it does</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-steel-300">{topic.summary}</p>
         </>
       )}
 
-      <ul className="mt-4 grid gap-1.5">
+      <ul className="-mx-2 mt-4 grid">
         {topic && (
           <li>
-            <Link to={topicHref(topic)} className={cn(ACTION, 'border-line/10 text-steel-200 hover:border-cyan/50 hover:text-paper')}>
+            <Link to={topicHref(topic)} className={ACTION}>
               <BookOpen aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
               <span className="min-w-0 flex-1">
-                <span className="annotation block text-steel-500">Lesson</span>
+                <span className="label block">Lesson</span>
                 <span className="block truncate">{topic.title}</span>
               </span>
-              <ArrowRight aria-hidden className="size-4 text-steel-500 group-hover:text-cyan" />
+              <ArrowRight aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
             </Link>
           </li>
         )}
         {primary3d && (
           <li>
-            <Link to={primary3d} className={cn(ACTION, 'border-cyan/40 bg-cyan/[0.07] text-cyan hover:bg-cyan/15')}>
-              <Box aria-hidden className="size-4" />
+            <Link to={primary3d} className={ACTION}>
+              <Box aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
               <span className="min-w-0 flex-1">
-                <span className="annotation block text-cyan/70">Focus in 3D</span>
+                <span className="label block">{links.lab ? '3D lab' : 'Explore the car'}</span>
                 <span className="block truncate">{links.lab ? (lab?.title ?? 'Open the lab') : 'Show it in the whole car'}</span>
               </span>
-              <ArrowRight aria-hidden className="size-4" />
+              <ArrowRight aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
             </Link>
           </li>
         )}
         {links.lab && links.explorer && (
           <li>
-            <Link to={links.explorer} className={cn(ACTION, 'border-line/10 text-steel-200 hover:border-cyan/50 hover:text-paper')}>
+            <Link to={links.explorer} className={ACTION}>
               <Car aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
               <span className="min-w-0 flex-1">
-                <span className="annotation block text-steel-500">Vehicle explorer</span>
+                <span className="label block">Explore the car</span>
                 <span className="block truncate">Show it in the whole car</span>
               </span>
-              <ArrowRight aria-hidden className="size-4 text-steel-500 group-hover:text-cyan" />
+              <ArrowRight aria-hidden className="size-4 text-steel-400 group-hover:text-cyan" />
             </Link>
           </li>
         )}

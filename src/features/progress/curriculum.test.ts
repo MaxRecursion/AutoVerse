@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { topics as realTopics, learningPaths as realPaths } from '@/lib/content'
 import { CURRICULUM_COURSE_ID } from '@/features/certificate/courses'
 import type { Category, LearningPath, Topic } from '@/lib/schemas'
-import { buildLadder, curriculumOrder, ladderOrder, layerOf, layerProgress, overallProgress, resolveNextUp, type NextUpContext } from './curriculum'
+import { buildLadder, curriculumOrder, ladderOrder, layerOf, overallProgress, resolveNextUp, type NextUpContext } from './curriculum'
 
 const mk = (id: string, o: Partial<Topic> = {}): Topic =>
   ({
@@ -65,9 +65,7 @@ describe('layers & ladder', () => {
     expect(buildLadder([a], {}).map((r) => r.layer.id)).toEqual(['surface'])
   })
 
-  it('reports per-layer and overall completion', () => {
-    const lp = layerProgress(topics, done('a', 'b'))
-    expect(lp.map((l) => [l.layer.id, l.completed, l.total])).toEqual([['surface', 1, 2], ['mechanism', 1, 1], ['engineering', 0, 1]])
+  it('reports overall completion', () => {
     expect(overallProgress(topics, done('a'))).toEqual({ completed: 1, total: 4, percent: 25 })
   })
 })

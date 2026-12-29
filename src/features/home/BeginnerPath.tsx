@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
-import { ArrowRight, CircleCheck, Clock } from 'lucide-react'
+import { ArrowRight, CircleCheck } from 'lucide-react'
 import { Link } from 'react-router'
-import { DifficultyMeter } from '@/components/learning/TopicMeta'
-import { DIFFICULTY_LABEL, topicHref } from '@/components/learning/labels'
+import { topicHref } from '@/components/learning/labels'
 import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { useCourseNextUp } from '@/features/course-navigation/useCourseNextUp'
@@ -12,14 +11,14 @@ import { getTopic, learningPaths } from '@/lib/content'
 import { cn } from '@/lib/utils'
 import { useProgress } from '@/stores/progress'
 import { HomeSection } from './HomeSection'
-import { displayPathTitle, totalMinutes } from './homeData'
+import { displayPathTitle } from './homeData'
 
-/** Homepage band: the curated beginner path as a numbered route, with local progress. */
+/** Homepage band: the learner's course (or the suggested first one) as a numbered list, with local progress. */
 export function BeginnerPath() {
   const completed = useProgress((s) => s.completed)
   const recent = useProgress((s) => s.recent)
   const nextUp = useCourseNextUp()
-  // The highlighted step follows the same global answer as the header pill and the hero, when it lies on this path.
+  // The highlighted step follows the same global answer as the header pill and the hero, when it lies on this course.
   const progress = useMemo(() => {
     const base = nextUp.route?.path ?? resolveCurrentPathProgress(learningPaths, recent.map((item) => item.topicId), getTopic, completed)
     const focus = nextUp.topic
@@ -28,109 +27,70 @@ export function BeginnerPath() {
 
   if (nextUp.route?.kind === 'curriculum') {
     const route = nextUp.route
-    const percent = route.topics.length ? Math.round((route.completed / route.topics.length) * 100) : 0
     return (
-      <HomeSection id="path" eyebrow="Your selected course" title="All lessons" description="Work through every system, from the big picture to the engineering detail. Your course outline keeps your place.">
-        <div className="panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <p className="font-medium text-paper">{route.completed} of {route.topics.length} lessons complete</p>
-            <p className="mt-1 text-sm text-steel-400">~{totalMinutes(route.topics)} min of lessons · Progress stays in this browser.</p>
-            <Progress value={percent} aria-label="All lessons progress" className="mt-3 h-1.5 bg-graphite-700" />
-          </div>
-          <Button asChild className="h-auto min-h-11 whitespace-normal py-2.5 text-left sm:max-w-80">
+      <HomeSection id="path" title="All lessons">
+        <CourseStatus title="All lessons" done={route.completed} total={route.topics.length}>
+          <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal py-2.5 text-left">
             <Link to={nextUp.topic ? topicHref(nextUp.topic) : '/progress'}>
-              {nextUp.topic ? `${nextUp.label}: ${nextUp.topic.title}` : 'Review your completed course'} <ArrowRight aria-hidden />
+              {nextUp.topic ? `${nextUp.label}: ${nextUp.topic.title}` : 'Review your progress'} <ArrowRight aria-hidden />
             </Link>
           </Button>
-        </div>
+        </CourseStatus>
       </HomeSection>
     )
   }
   if (!progress || progress.total === 0) return null
 
-  const { path, topics: stops, next, missing, percent } = progress
+  const { path, topics: stops, next } = progress
   const started = progress.completed > 0 || recent.some((item) => path.topicIds.includes(item.topicId))
   const nextPath = !next ? resolveNextPathProgress(learningPaths, path.id, getTopic, completed) : undefined
-  const minutes = totalMinutes(stops)
   const title = displayPathTitle(path)
 
   return (
-    <HomeSection id="path" eyebrow={`${started ? 'Your' : 'Suggested'} ${DIFFICULTY_LABEL[path.level].toLowerCase()} learning path`} title={title} description={path.summary}>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
-        <div className="panel flex flex-col gap-3 self-start p-4 lg:sticky lg:top-20">
-          <dl className="grid grid-cols-2 gap-3">
-            <div>
-              <dt className="eyebrow">Lessons</dt>
-              <dd className="mt-1 font-display text-2xl tabular-nums text-paper">{stops.length}</dd>
-            </div>
-            <div>
-              <dt className="eyebrow">Reading time</dt>
-              <dd className="mt-1 font-display text-2xl tabular-nums text-paper">
-                ~{minutes}
-                <span className="ml-1 text-sm text-steel-400">min</span>
-              </dd>
-            </div>
-          </dl>
-          <div>
-            <div className="mb-1.5 flex justify-between text-xs tabular-nums text-steel-300">
-              <span>
-                {progress.completed} of {progress.total} completed
-              </span>
-              <span className="font-mono">{percent}%</span>
-            </div>
-            <Progress value={percent} aria-label={`${title} progress`} className="h-1.5 bg-graphite-700" />
-          </div>
-          <PathAction progress={progress} nextPath={nextPath} started={started} />
-          {missing > 0 && (
-            <p className="text-xs leading-relaxed text-steel-400">
-              {missing === 1 ? 'One more lesson' : `${missing} more lessons`} on this path {missing === 1 ? 'is' : 'are'} still being written and will
-              appear here when ready.
-            </p>
-          )}
-        </div>
-
-        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {stops.map((t, i) => {
-            const done = !!completed[t.id]
-            const isNext = next?.id === t.id
-            return (
-              <li key={t.id}>
-                <Link
-                  to={topicHref(t)}
-                  aria-current={isNext ? 'step' : undefined}
-                  className={cn(
-                    'group panel flex h-full gap-2 p-3 transition-colors hover:border-cyan/35 hover:bg-graphite-850/90',
-                    isNext && 'border-amber/35',
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'grid size-7 shrink-0 place-items-center rounded-full border font-mono text-xs tabular-nums',
-                      done ? 'border-ok/40 text-ok' : isNext ? 'border-amber/60 text-amber' : 'border-line/10 text-steel-400',
-                    )}
-                  >
-                    {done ? <CircleCheck className="size-4" /> : String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="sr-only">Step {i + 1}: </span>
-                    <span className="text-sm font-medium leading-snug text-paper transition-colors group-hover:text-cyan">{t.title}</span>
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-steel-400">
-                      <DifficultyMeter difficulty={t.difficulty} className="text-[11px] text-steel-400" />
-                      <span className="inline-flex items-center gap-1">
-                        <Clock aria-hidden className="size-3.5" />
-                        {t.estimatedDuration} min
-                      </span>
-                      {done && <span className="text-ok">Completed</span>}
-                      {isNext && !done && <span className="text-amber">{started ? 'Up next' : 'Start here'}</span>}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
+    <HomeSection id="path" title={title} description={path.summary}>
+      <CourseStatus title={title} done={progress.completed} total={progress.total}>
+        <PathAction progress={progress} nextPath={nextPath} started={started} />
+      </CourseStatus>
+      <ol className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+        {stops.map((t, i) => {
+          const done = !!completed[t.id]
+          const isNext = next?.id === t.id
+          return (
+            <li key={t.id} className="border-t border-line/[0.06]">
+              <Link
+                to={topicHref(t)}
+                aria-current={isNext ? 'step' : undefined}
+                className="group flex h-full min-h-12 items-center gap-3 rounded-md px-2 py-2 text-sm transition-colors hover:bg-tint/[0.04]"
+              >
+                <span aria-hidden className={cn('grid size-5 shrink-0 place-items-center text-xs tabular-nums', done ? 'text-ok' : isNext ? 'text-cyan' : 'text-steel-400')}>
+                  {done ? <CircleCheck className="size-4" /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1 font-medium leading-snug text-paper group-hover:text-cyan">
+                  <span className="sr-only">Lesson {i + 1}: </span>
+                  {t.title}
+                  {done && <span className="sr-only"> (completed)</span>}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-steel-400">{t.estimatedDuration} min</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ol>
     </HomeSection>
+  )
+}
+
+/** How far through the course, with its one action beside it. */
+function CourseStatus({ title, done, total, children }: { title: string; done: number; total: number; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm tabular-nums text-steel-300">
+          {done} of {total} lessons complete
+        </p>
+        <Progress value={total ? Math.round((done / total) * 100) : 0} aria-label={`${title} progress`} className="mt-2 h-1.5 bg-graphite-700" />
+      </div>
+      {children}
+    </div>
   )
 }

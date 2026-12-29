@@ -34,7 +34,7 @@ export function ExplorerPanel({ className, compact = false }: { className?: stri
           <Overview focusRequest={focusRequest} compact={compact} />
         )}
       </div>
-      <Credits compact={compact} />
+      <Credits />
     </div>
   )
 }
@@ -53,17 +53,10 @@ function Overview({ focusRequest, compact }: { focusRequest: React.RefObject<Foc
   }, [focusRequest])
   return (
     <section aria-labelledby="explorer-overview-title">
-      <p className="eyebrow">Vehicle explorer</p>
-      <h2 id="explorer-overview-title" className="mt-1 font-display text-xl font-semibold text-paper">
-        The whole car
+      <h2 id="explorer-overview-title" className="text-base font-semibold text-paper">
+        Choose a system
       </h2>
-      {!compact && (
-        <p className="mt-2 text-sm leading-relaxed text-steel-300">
-          Choose a system to light up every part of it, frame it in 3D and read what it does. Select individual parts in the scene or from the
-          list.
-        </p>
-      )}
-      <ul className="mt-3 grid gap-1.5" aria-label="Vehicle systems">
+      <ul className="-mx-2 mt-1 grid" aria-label="Vehicle systems">
         {EXPLORER_SYSTEMS.map((sys) => (
           <li key={sys.id}>
             <button
@@ -77,14 +70,13 @@ function Overview({ focusRequest, compact }: { focusRequest: React.RefObject<Foc
                 chooseSystem(store, sys.id)
               }}
               onPointerEnter={() => store.getState().hover(null)}
-              className="group flex min-h-11 pointer-coarse:min-h-12 w-full items-center gap-3 rounded-lg border border-line/[0.06] bg-graphite-900/50 px-3 py-2 text-left transition-colors hover:border-cyan/40 hover:bg-cyan/[0.05] focus-visible:outline-2 focus-visible:outline-cyan"
+              className="group flex min-h-11 pointer-coarse:min-h-12 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-tint/[0.05] focus-visible:outline-2 focus-visible:outline-cyan"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-paper">{sys.name}</span>
                 {!compact && <span className="mt-0.5 line-clamp-1 block text-xs text-steel-400">{sys.location}</span>}
               </span>
-              <span className="font-mono text-[10px] text-steel-500 tabular-nums">{sys.componentIds.length}</span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-steel-500 group-hover:text-cyan" />
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
             </button>
           </li>
         ))}
@@ -134,22 +126,20 @@ function SystemDetail({
           <ArrowLeft aria-hidden className="size-3.5" />
           All systems
         </button>
-        <LevelToggle compact />
+        <LevelToggle />
       </div>
-      <p className="eyebrow mt-3 text-cyan">System</p>
-      <h2 ref={heading} tabIndex={-1} id="explorer-system-title" className="mt-1 font-display text-xl font-semibold text-paper outline-none">
+      <h2 ref={heading} tabIndex={-1} id="explorer-system-title" className="mt-3 font-display text-xl font-semibold text-paper outline-none">
         {system.name}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-steel-300">{system.summary}</p>
       {level === 'technical' && <p className="mt-2 text-sm leading-relaxed text-steel-300">{system.technical}</p>}
       {!compact && (
-        <p className="mt-3 rounded-md border border-line/[0.06] bg-graphite-900/50 px-3 py-2 text-xs leading-relaxed text-steel-400">
-          <span className="annotation mr-1 text-steel-300">In this car</span>
-          {system.location}
+        <p className="mt-2 text-sm leading-relaxed text-steel-400">
+          <span className="text-steel-300">Location:</span> {system.location}
         </p>
       )}
 
-      <h3 className="eyebrow mt-5">Parts ({parts.length})</h3>
+      <h3 className="mt-5 text-sm font-semibold text-paper">Parts</h3>
       <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`${system.name} parts`}>
         {parts.map((id) => {
           const c = getComponent(id)
@@ -178,8 +168,8 @@ function SystemDetail({
 
       {selectedId && parts.includes(selectedId) && <ComponentCard id={selectedId} />}
 
-      <h3 className="eyebrow mt-5">Learn more</h3>
-      <ul className="mt-2 grid gap-1.5">
+      <h3 className="mt-5 text-sm font-semibold text-paper">Learn more</h3>
+      <ul className="-mx-2 mt-1 grid">
         {lessons.map((t, i) => (
           <LinkRow key={t.id} to={topicHref(t)} icon={<BookOpen aria-hidden className="size-4" />} meta={i === 0 ? 'Lesson' : 'Related lesson'}>
             {t.title}
@@ -190,8 +180,8 @@ function SystemDetail({
             {lab.title}
           </LinkRow>
         )}
-        <LinkRow to="/map" icon={<Network aria-hidden className="size-4" />} meta="Overview">
-          How the systems connect
+        <LinkRow to="/map" icon={<Network aria-hidden className="size-4" />} meta="Diagram">
+          System map
         </LinkRow>
       </ul>
     </section>
@@ -203,14 +193,14 @@ function LinkRow({ to, icon, meta, children }: { to: string; icon: ReactNode; me
     <li>
       <Link
         to={to}
-        className="group flex min-h-11 pointer-coarse:min-h-12 items-center gap-3 rounded-lg border border-line/[0.06] px-3 py-2 text-sm text-steel-300 transition-colors hover:border-cyan/40 hover:text-paper focus-visible:outline-2 focus-visible:outline-cyan"
+        className="group flex min-h-11 pointer-coarse:min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-sm text-paper transition-colors hover:bg-tint/[0.05] focus-visible:outline-2 focus-visible:outline-cyan"
       >
         <span className="text-steel-400 group-hover:text-cyan">{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="annotation block text-steel-500">{meta}</span>
+          <span className="label block">{meta}</span>
           <span className="block truncate">{children}</span>
         </span>
-        <ArrowRight aria-hidden className="size-4 shrink-0 text-steel-500 group-hover:text-cyan" />
+        <ArrowRight aria-hidden className="size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
       </Link>
     </li>
   )
@@ -222,29 +212,28 @@ function ComponentCard({ id }: { id: string }) {
   if (!c) return null
   const related = topicsOf(c.relatedTopicIds)
   return (
-    <div className="mt-3 rounded-lg border border-cyan/30 bg-cyan/[0.06] p-3" data-testid="explorer-selected-component">
-      <p className="eyebrow text-cyan">Selected part</p>
-      <h3 className="mt-1 text-base font-semibold text-paper">{c.name}</h3>
+    <div className="mt-3 rounded-lg bg-cyan/[0.06] p-3" data-testid="explorer-selected-component">
+      <h3 className="text-base font-semibold text-paper">{c.name}</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-steel-300">{level === 'technical' && c.technical ? c.technical : c.description}</p>
       {c.annotations.length > 0 && (
         <dl className="mt-2 grid gap-1">
           {c.annotations.map((a) => (
             <div key={a.label} className="flex gap-2 text-xs">
-              <dt className="annotation shrink-0 text-steel-400">{a.label}</dt>
+              <dt className="shrink-0 text-steel-400">{a.label}</dt>
               <dd className="text-steel-300">{a.text}</dd>
             </div>
           ))}
         </dl>
       )}
       {related.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-1 flex flex-wrap gap-x-4">
           {related.map((t) => (
             <Link
               key={t.id}
               to={topicHref(t)}
-              className="relative hit-area inline-flex min-h-9 items-center rounded border border-line/10 px-2 text-xs text-steel-300 hover:border-cyan/50 hover:text-cyan"
+              className="relative hit-area inline-flex min-h-9 items-center text-xs text-cyan underline-offset-4 hover:underline"
             >
-              {t.title} →
+              {t.title}
             </Link>
           ))}
         </div>
@@ -255,20 +244,20 @@ function ComponentCard({ id }: { id: string }) {
 
 /* ------------------------------------------------------------------------ */
 
-/** Short form of the disclaimer for the phone sheet (the full text is one tap away). */
-export const EXPLORER_DISCLAIMER_SHORT = 'Added parts are simplified, illustrative models — not data for any real car.'
+/** Always visible; the full note is one tap away, beside the model credit. */
+export const EXPLORER_DISCLAIMER_SHORT = 'Added parts are simplified teaching models.'
 
-function Credits({ compact }: { compact: boolean }) {
+function Credits() {
   const model = useLab((s) => readView(s.params).model)
   const credit = MODEL_CREDIT[model]
   return (
-    <footer className="max-h-[55%] shrink-0 overflow-y-auto overscroll-contain border-t border-line/[0.06] px-4 py-2 text-[11px] leading-snug text-steel-400">
-      <p>{compact ? EXPLORER_DISCLAIMER_SHORT : EXPLORER_DISCLAIMER}</p>
+    <footer className="max-h-[55%] shrink-0 overflow-y-auto overscroll-contain border-t border-line/[0.06] px-4 py-2 text-xs leading-snug text-steel-400">
+      <p>{EXPLORER_DISCLAIMER_SHORT}</p>
       <details>
         <summary className="relative hit-area inline-flex min-h-9 cursor-pointer items-center text-steel-300 hover:text-paper">
-          {compact ? 'Model credit and notes' : `3D model credit: ${credit.title}`}
+          3D model credit and notes
         </summary>
-        {compact && <p className="mb-1">{EXPLORER_DISCLAIMER}</p>}
+        <p className="mb-1">{EXPLORER_DISCLAIMER}</p>
         {model === 'carconcept' ? (
           <p className="mt-1" data-testid="model-attribution">
             “Car Concept” © 2024 Darmstadt Graphics Group GmbH, artist Eric Chadwick, licensed{' '}

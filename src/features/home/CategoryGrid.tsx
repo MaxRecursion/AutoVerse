@@ -6,36 +6,20 @@ import { categoryTiles } from './homeData'
 
 const tiles = categoryTiles(categories, topics)
 
-/** Homepage band: every category with its lesson count. */
+/** Homepage band: every system with its lesson count. */
 export function CategoryGrid() {
   return (
-    <HomeSection
-      id="categories"
-      eyebrow="Browse by system"
-      title="Take the car apart, system by system"
-      description={`${topics.length} lessons across ${categories.length} categories, from first principles to driving technique.`}
-      action={{ to: '/learn', label: 'Lesson index' }}
-    >
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
+    <HomeSection id="systems" title="Lessons by system" action={{ to: '/learn', label: 'All lessons' }}>
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {tiles.map(({ category, count }) => (
           <li key={category.id}>
             <Link
               to={`/learn/${category.slug}`}
-              className="group panel flex h-full min-h-20 flex-col gap-2 p-3 transition-colors hover:border-cyan/35 hover:bg-graphite-850/90 sm:p-3"
+              className="group panel flex min-h-12 items-center gap-3 px-3 py-2.5 transition-colors hover:border-cyan/40 hover:bg-graphite-850"
             >
-              {/* Title first in the DOM (it names the link); shown under the icon row. */}
-              <span className="order-2 text-sm font-medium leading-snug text-paper transition-colors group-hover:text-cyan sm:text-sm">
-                {category.title}
-              </span>
-              <span className="order-1 flex items-center justify-between gap-2">
-                <span className="grid size-7 place-items-center rounded-lg border border-line/[0.08] bg-graphite-950/80 text-steel-300 transition-colors group-hover:border-cyan/30 group-hover:text-cyan">
-                  <CategoryIcon name={category.icon} className="size-[18px]" />
-                </span>
-                <span className="font-mono text-[11px] tabular-nums text-steel-400">
-                  {count === 0 ? 'Coming soon' : `${count} ${count === 1 ? 'lesson' : 'lessons'}`}
-                </span>
-              </span>
-              <span className="order-3 hidden text-xs leading-relaxed text-steel-400 sm:line-clamp-2">{category.summary}</span>
+              <CategoryIcon name={category.icon} className="size-[18px] shrink-0 text-steel-400 transition-colors group-hover:text-cyan" />
+              <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-paper">{category.title}</span>
+              <span className="shrink-0 text-xs tabular-nums text-steel-400">{count === 0 ? 'Coming soon' : `${count} ${count === 1 ? 'lesson' : 'lessons'}`}</span>
             </Link>
           </li>
         ))}

@@ -79,7 +79,7 @@ export default function FlashcardDialog({ entries, onClose }: FlashcardDialogPro
           <>
             <div className="flex items-center gap-3">
               <Progress value={Math.round(((deck.total - left) / Math.max(1, deck.total)) * 100)} aria-label="Round progress" className="h-1.5 flex-1 bg-graphite-700" />
-              <p className="font-mono text-xs tabular-nums text-steel-300" aria-live="polite">
+              <p className="text-xs tabular-nums text-steel-300" aria-live="polite">
                 {deck.known} of {deck.total} known
               </p>
             </div>
@@ -110,7 +110,7 @@ export default function FlashcardDialog({ entries, onClose }: FlashcardDialogPro
                     aria-hidden={flipped}
                     className="panel tactile absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center [backface-visibility:hidden]"
                   >
-                    <p className="eyebrow">Term</p>
+                    <p className="label">Term</p>
                     <p className="font-display text-3xl text-paper">{current.term}</p>
                     <p className="text-xs text-steel-400">What does it mean?</p>
                   </div>
@@ -119,10 +119,10 @@ export default function FlashcardDialog({ entries, onClose }: FlashcardDialogPro
                     inert={!flipped}
                     className="panel tactile absolute inset-0 flex flex-col gap-3 overflow-y-auto p-5 [backface-visibility:hidden] [transform:rotateY(180deg)]"
                   >
-                    <p className="eyebrow">{current.term}</p>
+                    <p className="text-base font-semibold text-paper">{current.term}</p>
                     <p className="text-[15px] leading-relaxed text-paper">{current.definition}</p>
                     {current.equation && (
-                      <code className="block overflow-x-auto whitespace-pre rounded-md border border-line/[0.06] bg-graphite-950 px-3 py-2 font-mono text-[13px] text-amber">
+                      <code className="block overflow-x-auto whitespace-pre rounded-md bg-graphite-850 px-3 py-2 font-mono text-[13px] text-paper">
                         {current.equation}
                       </code>
                     )}
@@ -139,10 +139,10 @@ export default function FlashcardDialog({ entries, onClose }: FlashcardDialogPro
                     </p>
                   </div>
                 </motion.div>
-                <motion.span aria-hidden style={{ opacity: againHint }} className="pointer-events-none absolute left-3 top-3 rounded-full border border-danger/50 bg-danger/15 px-2.5 py-0.5 font-mono text-[11px] uppercase text-danger">
+                <motion.span aria-hidden style={{ opacity: againHint }} className="pointer-events-none absolute left-3 top-3 rounded-full border border-danger/50 bg-danger/15 px-2.5 py-0.5 text-xs font-medium text-danger">
                   Again
                 </motion.span>
-                <motion.span aria-hidden style={{ opacity: knownHint }} className="pointer-events-none absolute right-3 top-3 rounded-full border border-ok/50 bg-ok/15 px-2.5 py-0.5 font-mono text-[11px] uppercase text-ok">
+                <motion.span aria-hidden style={{ opacity: knownHint }} className="pointer-events-none absolute right-3 top-3 rounded-full border border-ok/50 bg-ok/15 px-2.5 py-0.5 text-xs font-medium text-ok">
                   Got it
                 </motion.span>
               </motion.div>

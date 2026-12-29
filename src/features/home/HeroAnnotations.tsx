@@ -4,7 +4,7 @@ import { HERO_ZONES } from './homeData'
 const pct = (n: number) => `${Math.round(n * 1000) / 10}%`
 
 /**
- * Drawing-sheet callouts beside the live 3D engine: a dimension bracket down
+ * Part names beside the live 3D engine: a dimension bracket down
  * the right edge naming each zone of the section. Decorative (the canvas
  * carries the text alternative), never intercepts the pointer, and shown only
  * over the WebGL model and where the frame leaves room beside it. The 2D
@@ -23,8 +23,8 @@ export function HeroAnnotations() {
             style={{ top: pct(z.from), height: pct(z.to - z.from) }}
           >
             <span className="flex flex-col justify-center gap-0.5 text-right">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel-300">{z.label}</span>
-              <span className="text-[11px] leading-tight text-steel-500">{z.note}</span>
+              <span className="text-xs font-medium text-steel-300">{z.label}</span>
+              <span className="text-xs leading-tight text-steel-400">{z.note}</span>
             </span>
             {/* Dimension bracket: ticks at both ends of the zone, a short leader towards the label. */}
             <span className="relative my-px w-2 border-y border-r border-steel-500/60">
@@ -32,7 +32,6 @@ export function HeroAnnotations() {
             </span>
           </div>
         ))}
-        <span className="annotation absolute left-4 top-4 uppercase tracking-wider text-steel-500">Section A–A · bore axis</span>
       </div>
     </div>
   )

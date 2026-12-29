@@ -25,17 +25,16 @@ export function SystemMapText({ map, layout }: { map: SystemMap; layout: MapLayo
   const relations = relationLinks(map, layout)
   return (
     <section aria-labelledby="map-text-title" className="mt-12">
-      <p className="eyebrow">Text version</p>
-      <h2 id="map-text-title" className="mt-1 font-display text-2xl font-semibold text-paper">
+      <h2 id="map-text-title" className="text-xl font-semibold text-paper">
         {layout.title}, in words
       </h2>
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
+      <div className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
         <div>
           <h3 className="text-sm font-semibold text-paper">Power flow, from engine to road</h3>
           <ol className="mt-2 grid gap-1.5 text-sm text-steel-300" aria-label={`${layout.title} power path`}>
             {layout.path.map((id, i) => (
               <li key={id} className="flex gap-3">
-                <span className="w-5 shrink-0 text-right font-mono text-xs leading-5 text-amber">{i + 1}</span>
+                <span className="w-5 shrink-0 text-right text-xs leading-5 tabular-nums text-steel-400">{i + 1}</span>
                 <NodeName node={byId.get(id)} />
               </li>
             ))}
@@ -44,7 +43,7 @@ export function SystemMapText({ map, layout }: { map: SystemMap; layout: MapLayo
             <ul className="mt-3 grid gap-1 text-sm text-steel-300">
               {branches.map((e) => (
                 <li key={`${e.from}>${e.to}`}>
-                  Branch: <NodeName node={byId.get(e.from)} /> → <NodeName node={byId.get(e.to)} /> — {e.label}
+                  Branch: <NodeName node={byId.get(e.from)} /> → <NodeName node={byId.get(e.to)} />: {e.label}
                 </li>
               ))}
             </ul>
@@ -56,7 +55,7 @@ export function SystemMapText({ map, layout }: { map: SystemMap; layout: MapLayo
             {relations.map((l) => (
               <li key={`${l.from}>${l.to}`}>
                 <NodeName node={byId.get(l.from)} /> → <NodeName node={byId.get(l.to)} />
-                <span className="text-steel-400"> — {l.label}</span>
+                <span className="text-steel-400">: {l.label}</span>
               </li>
             ))}
           </ul>

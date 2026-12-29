@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { engineLabConfig } from '@/features/engine-lab/config'
 import { getLab, labs } from '@/features/labs/registry'
-import { categories, getComponent, getTopic, sceneComponents, topics } from '@/lib/content'
+import { getComponent, getTopic, sceneComponents, topics } from '@/lib/content'
 import type { SceneComponent, Topic } from '@/lib/schemas'
 import { createLabStore, defineLabConfig } from '@/lib/simulation/labStore'
 import { applyLabDeepLink, isLabComponent, labHref, resolveLabDeepLink, type DeepLinkSources } from './labDeepLink'
-import { buildLabOverview, getLabOverviews, primaryLesson, sortLabs, systemCategory } from './labOverview'
+import { buildLabOverview, getLabOverviews, primaryLesson, sortLabs } from './labOverview'
 
 const engine = getLab('engine')!
 const bundled: DeepLinkSources = { getComponent, topics }
@@ -97,7 +97,6 @@ describe('lab overviews', () => {
   it('describe the engine lab from content', () => {
     const o = getLabOverviews().find((x) => x.lab.id === 'engine')!
     expect(o.lesson?.id).toBe('four-stroke-cycle')
-    expect(o.system?.id).toBe('engine')
     expect(o.parts.length).toBe(sceneComponents.filter((c) => c.systemId === 'engine').length)
     expect(o.parts.length).toBeGreaterThan(0)
     expect(o.lessons.map((t) => t.id)).not.toContain('four-stroke-cycle')
@@ -107,12 +106,7 @@ describe('lab overviews', () => {
     const lab = { ...engine, topicId: 'not-written-yet' }
     const embedding = topics.find((t) => t.labId === 'engine')
     expect(primaryLesson(lab, { getTopic, topics })?.id).toBe(embedding?.id)
-    const overview = buildLabOverview(lab, { getTopic, categories, topics, components: sceneComponents })
+    const overview = buildLabOverview(lab, { getTopic, topics, components: sceneComponents })
     expect(overview.lesson?.id).toBe(embedding?.id)
-  })
-
-  it('map a system id to its first category', () => {
-    expect(systemCategory('braking', categories)?.id).toBe('brakes')
-    expect(systemCategory('nope', categories)).toBeUndefined()
   })
 })

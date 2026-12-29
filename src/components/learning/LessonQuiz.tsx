@@ -79,7 +79,7 @@ export function LessonQuiz({ topicId, questions }: LessonQuizProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm tabular-nums text-steel-300" aria-live="polite">
           {score.answered} of {score.total} answered
-          {score.answered > 0 && <span className="text-steel-400"> · {score.correct} correct</span>}
+          {score.answered > 0 && <span className="text-steel-400">, {score.correct} correct</span>}
         </p>
         <Segmented<QuizMode>
           value={mode}
@@ -159,12 +159,12 @@ export function LessonQuiz({ topicId, questions }: LessonQuizProps) {
           className="panel flex flex-col gap-3 p-5 outline-none sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="eyebrow">Your score</p>
+            <p className="label">Your score</p>
             <p className="mt-1 font-display text-3xl tabular-nums text-paper">
               <AnimatedNumber value={score.correct} from={0} />
               <span className="text-steel-400"> / {score.total}</span>
               {baseline && score.correct / score.total > baseline.score / baseline.total && (
-                <span className="ml-3 inline-block -translate-y-1 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-0.5 align-middle font-mono text-[11px] uppercase tracking-wider text-amber">
+                <span className="ml-3 inline-block -translate-y-1 rounded-full border border-ok/40 px-2.5 py-0.5 align-middle font-sans text-xs text-ok">
                   New best
                 </span>
               )}
@@ -172,7 +172,7 @@ export function LessonQuiz({ topicId, questions }: LessonQuizProps) {
             <p className="mt-1 text-sm text-steel-300">{scoreVerdict(score.percent)}</p>
             {best && (
               <p className="mt-1 text-xs text-steel-400">
-                Best score saved in this browser: {best.score} / {best.total}
+                Best score: {best.score} / {best.total}
               </p>
             )}
           </div>
@@ -211,7 +211,7 @@ function QuestionCard({ question, number, total, choice, onAnswer, headingRef }:
 
   return (
     <div className="panel p-4 sm:p-5" role="group" aria-labelledby={promptId} data-testid={`quiz-question-${question.id}`}>
-      <p className="eyebrow">
+      <p className="label tabular-nums">
         Question {number} of {total}
       </p>
       <h3 id={promptId} ref={headingRef} tabIndex={-1} className="mt-1.5 text-base font-semibold leading-snug text-paper outline-none sm:text-lg">
@@ -247,7 +247,7 @@ function QuestionCard({ question, number, total, choice, onAnswer, headingRef }:
                 <span
                   aria-hidden
                   className={cn(
-                    'relative grid size-6 shrink-0 place-items-center rounded-md border font-mono text-[11px]',
+                    'relative grid size-6 shrink-0 place-items-center rounded-md border text-xs',
                     state === 'correct' ? 'border-ok/60 text-ok' : state === 'wrong' ? 'border-danger/60 text-danger' : 'border-line/15 text-steel-300',
                   )}
                 >
@@ -264,7 +264,7 @@ function QuestionCard({ question, number, total, choice, onAnswer, headingRef }:
       </ul>
       <div id={feedbackId} aria-live="polite">
         {answered && (
-          <div className={cn('mt-4 rounded-lg border-l-2 bg-graphite-850/80 px-4 py-3 text-sm leading-relaxed', correct ? 'border-ok' : 'border-danger')}>
+          <div className="mt-4 text-sm leading-relaxed">
             <p className={cn('font-medium', correct ? 'text-ok' : 'text-danger')}>{correct ? 'Correct.' : 'Not quite.'}</p>
             <p className="mt-1 text-steel-300">{question.explanation}</p>
           </div>

@@ -128,7 +128,7 @@ export function Oscilloscope({ bus, events, config, reduced }: OscilloscopeProps
         g.shadowBlur = 0
         g.globalAlpha = 1
         // Lane label last, on a themed backing clear of the cylinder numbers along the top.
-        const laneLabel = lanes === 2 ? (lane === 0 ? 'LEFT · BANK A' : 'RIGHT · BANK B') : 'EXHAUST'
+        const laneLabel = lanes === 2 ? (lane === 0 ? 'Left, bank A' : 'Right, bank B') : 'Exhaust'
         const labelWidth = g.measureText(laneLabel).width
         g.fillStyle = colors.background
         g.globalAlpha = 0.85

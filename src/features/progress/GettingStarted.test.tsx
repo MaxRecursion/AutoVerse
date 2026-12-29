@@ -28,13 +28,13 @@ describe('GettingStarted', () => {
     expect(screen.getByText('0 of 6 done')).toBeInTheDocument()
     const steps = within(screen.getByRole('list'))
     expect(steps.getAllByRole('listitem')).toHaveLength(6)
-    expect(steps.getByRole('button', { name: /Show me around/ })).toBeInTheDocument()
+    expect(steps.getByRole('button', { name: /Take the tour/ })).toBeInTheDocument()
     expect(steps.getAllByRole('link').length).toBeGreaterThanOrEqual(4)
   })
 
   it('starts the tour from its step', async () => {
     setup('home')
-    await userEvent.click(screen.getByRole('button', { name: /Show me around/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Take the tour/ }))
     expect(useTour.getState().active).toBe(true)
   })
 

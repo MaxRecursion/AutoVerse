@@ -105,15 +105,15 @@ describe('camera home', () => {
 
 describe('loading states', () => {
   it('shows an in-scene status until the scene has drawn', () => {
-    const { rerender } = render(<SceneLoadingFallback pending label="Preparing 3D scene…" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Preparing 3D scene…')
+    const { rerender } = render(<SceneLoadingFallback pending />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading 3D model…')
     rerender(<SceneLoadingFallback pending={false} />)
     expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('shows a lab-shaped skeleton with a loading status while the lab code downloads', () => {
     render(<LabSkeleton variant="embedded" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Loading laboratory…')
+    expect(screen.getByRole('status')).toHaveTextContent('Loading lab…')
     expect(screen.getByTestId('lab-loading')).toHaveClass('h-[52dvh]')
   })
 
@@ -123,7 +123,7 @@ describe('loading states', () => {
     expect(screen.getByTestId('lab-loading')).toHaveClass(...workbenchScene('full').split(' '))
     // Everything visible inside the boxes waits for the delay; the boxes themselves do not.
     expect(screen.getByTestId('lab-loading')).not.toHaveClass('skeleton-delay')
-    expect(screen.getByText('Loading laboratory…').closest('.skeleton-delay')).not.toBeNull()
+    expect(screen.getByText('Loading lab…').closest('.skeleton-delay')).not.toBeNull()
   })
 
   it('gives the root route a HydrateFallback for the first lazy page load', () => {

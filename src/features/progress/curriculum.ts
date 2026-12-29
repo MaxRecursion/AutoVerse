@@ -1,4 +1,5 @@
 import { CURRICULUM_COURSE_ID } from '@/features/certificate/courses'
+import { displayPathTitle } from '@/features/home/homeData'
 import type { Category, Layer, LearningPath, Topic } from '@/lib/schemas'
 import {
   resolveCurrentPathProgress,
@@ -19,14 +20,13 @@ export interface LayerInfo {
   order: number
   label: string
   /** Verb phrase shown on rails and buttons. */
-  action: string
   description: string
 }
 
 export const LAYERS: readonly LayerInfo[] = [
-  { id: 'surface', order: 0, label: 'Surface', action: 'Get the idea', description: 'What it is and why it exists, in plain language, with the whole system in view.' },
-  { id: 'mechanism', order: 1, label: 'Mechanism', action: 'See it work', description: 'How the parts move and interact, usually with a live 3D laboratory.' },
-  { id: 'engineering', order: 2, label: 'Engineering', action: 'Go deeper', description: 'The numbers, trade-offs and variants engineers design with.' },
+  { id: 'surface', order: 0, label: 'Surface', description: 'What it is and why it exists.' },
+  { id: 'mechanism', order: 1, label: 'Mechanism', description: 'How the parts move and work together.' },
+  { id: 'engineering', order: 2, label: 'Engineering', description: 'The numbers, trade-offs and variants behind the design.' },
 ]
 
 const LAYER_ORDER: Record<Layer, number> = { surface: 0, mechanism: 1, engineering: 2 }
@@ -88,22 +88,6 @@ export function buildLadder(topics: readonly Topic[], completed: Readonly<Record
   }).filter((r) => r.topics.length > 0)
 }
 
-export interface LayerProgress {
-  layer: LayerInfo
-  total: number
-  completed: number
-  percent: number
-}
-
-/** Completion per layer across a whole set of lessons (the "How you'll learn" strip). */
-export function layerProgress(topics: readonly Topic[], completed: Readonly<Record<string, string>>): LayerProgress[] {
-  return LAYERS.map((layer) => {
-    const inLayer = topics.filter((t) => layerOf(t) === layer.id)
-    const done = inLayer.filter((t) => completed[t.id]).length
-    return { layer, total: inLayer.length, completed: done, percent: inLayer.length ? Math.round((done / inLayer.length) * 100) : 0 }
-  })
-}
-
 export interface Route {
   kind: 'path' | 'system' | 'curriculum'
   title: string
@@ -147,12 +131,12 @@ export function resolveRoute(topic: Topic, ctx: NextUpContext): Route {
   const preferred = ctx.paths.find((path) => path.id === ctx.preferredCourseId && path.topicIds.includes(topic.id))
   if (preferred) {
     const progress = resolvePathProgress(preferred, ctx.getTopic, ctx.completed)
-    return { kind: 'path', title: preferred.title, topics: progress.topics, path: progress }
+    return { kind: 'path', title: displayPathTitle(preferred), topics: progress.topics, path: progress }
   }
   const path = resolveTopicPathProgress(topic.id, ctx.paths, ctx.getTopic, ctx.completed)
-  if (path) return { kind: 'path', title: path.path.title, topics: path.topics, path }
+  if (path) return { kind: 'path', title: displayPathTitle(path.path), topics: path.topics, path }
   const system = ctx.topics.filter((t) => t.categoryId === topic.categoryId)
-  return { kind: 'system', title: 'This system, surface to depth', topics: ladderOrder(system) }
+  return { kind: 'system', title: ctx.categories?.find((c) => c.id === topic.categoryId)?.title ?? 'This system', topics: ladderOrder(system) }
 }
 
 export function resolveNextUp(ctx: NextUpContext): NextUp {
@@ -171,7 +155,7 @@ export function resolveNextUp(ctx: NextUpContext): NextUp {
     if (after) return { ...base, kind: 'next', topic: after, label: completed[current.id] ? 'Next lesson' : 'After this lesson' }
     if (skipped.length) return { ...base, kind: 'revisit', topic: skipped[0], label: 'Skipped earlier' }
     const other = route.path ? resolveNextPathProgress(ctx.paths, route.path.path.id, ctx.getTopic, completed) : undefined
-    if (other?.next) return { ...base, kind: 'new-route', topic: other.next, label: `Start “${other.path.title}”` }
+    if (other?.next) return { ...base, kind: 'new-route', topic: other.next, label: `Start “${displayPathTitle(other.path)}”` }
     return { ...base, kind: 'done', label: 'Route complete' }
   }
 
@@ -192,7 +176,7 @@ export function resolveNextUp(ctx: NextUpContext): NextUp {
   const lastOpen = ctx.recent.map((r) => ctx.getTopic(r.topicId)).find((t): t is Topic => !!t && !completed[t.id] && (!preferred || preferred.topics.some((topic) => topic.id === t.id)))
   const current_ = preferred ?? resolveCurrentPathProgress(ctx.paths, ctx.recent.map((r) => r.topicId), ctx.getTopic, completed)
   const withRoute = (p?: PathProgress, topic?: Topic) =>
-    p ? { route: { kind: 'path' as const, title: p.path.title, topics: p.topics, path: p, index: topic ? p.topics.findIndex((t) => t.id === topic.id) : 0, completed: p.completed } } : {}
+    p ? { route: { kind: 'path' as const, title: displayPathTitle(p.path), topics: p.topics, path: p, index: topic ? p.topics.findIndex((t) => t.id === topic.id) : 0, completed: p.completed } } : {}
 
   if (!anyDone && !lastOpen) {
     const first = current_?.next ?? ctx.topics.find((t) => layerOf(t) === 'surface')
@@ -201,7 +185,7 @@ export function resolveNextUp(ctx: NextUpContext): NextUp {
   if (lastOpen) return { ...empty, ...withRoute(preferred ?? resolveTopicPathProgress(lastOpen.id, ctx.paths, ctx.getTopic, completed), lastOpen), kind: 'continue', topic: lastOpen, label: 'Continue' }
   if (current_?.next) return { ...empty, ...withRoute(current_, current_.next), kind: 'next', topic: current_.next, label: 'Next lesson' }
   const other = current_ ? resolveNextPathProgress(ctx.paths, current_.path.id, ctx.getTopic, completed) : undefined
-  if (other?.next) return { ...empty, ...withRoute(other, other.next), kind: 'new-route', topic: other.next, label: `Start “${other.path.title}”` }
+  if (other?.next) return { ...empty, ...withRoute(other, other.next), kind: 'new-route', topic: other.next, label: `Start “${displayPathTitle(other.path)}”` }
   return { ...empty, kind: 'done', label: 'Everything complete' }
 }
 

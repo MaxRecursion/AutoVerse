@@ -195,7 +195,7 @@ describe('LessonTemplate', () => {
     renderLesson()
     await user.click(screen.getAllByRole('button', { name: 'Bookmark' })[0])
     expect(useProgress.getState().bookmarks).toContain('fixture-engine-cycle')
-    await user.click(screen.getAllByRole('button', { name: 'Mark complete' })[0])
+    await user.click(screen.getByRole('button', { name: 'Mark complete anyway' }))
     expect(useProgress.getState().completed['fixture-engine-cycle']).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Completed' })[0]).toHaveAttribute('aria-pressed', 'true')
   })

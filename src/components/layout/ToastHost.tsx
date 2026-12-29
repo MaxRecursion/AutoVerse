@@ -63,10 +63,7 @@ function ToastCard({ toast }: { toast: Toast }) {
       onMouseLeave={arm}
       onFocus={hold}
       onBlur={arm}
-      className={cn(
-        'panel flex items-start gap-3 border-l-2 p-3 pr-2 shadow-xl sm:p-3.5 sm:pr-2.5',
-        toast.tone === 'success' ? 'border-l-ok' : 'border-l-cyan',
-      )}
+      className="panel flex items-start gap-3 bg-graphite-900 p-3 pr-2 shadow-xl sm:p-3.5 sm:pr-2.5"
     >
       <Icon aria-hidden className={cn('mt-0.5 size-4 shrink-0', toast.tone === 'success' ? 'text-ok' : 'text-cyan')} />
       <div className="min-w-0 flex-1">

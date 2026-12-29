@@ -51,8 +51,8 @@ const GEAR_CUE_LABEL: Record<GearId, string> = {
   '1': '1st gear',
   '2': '2nd gear',
   '3': '3rd gear',
-  '4': '4th gear · direct drive',
-  '5': '5th gear · overdrive',
+  '4': '4th gear',
+  '5': '5th gear',
   R: 'Reverse',
 }
 

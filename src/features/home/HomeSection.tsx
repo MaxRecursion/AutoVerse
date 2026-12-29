@@ -7,7 +7,6 @@ import { Reveal } from './Reveal'
 interface HomeSectionProps {
   /** Used for the section anchor and its heading id. */
   id: string
-  eyebrow: string
   title: string
   description?: ReactNode
   /** Optional "see all" link on the right of the heading. */
@@ -16,25 +15,21 @@ interface HomeSectionProps {
   className?: string
 }
 
-/** A homepage band: engineering-style heading row over its content, revealed once on scroll. */
-export function HomeSection({ id, eyebrow, title, description, action, children, className }: HomeSectionProps) {
+/** A homepage band: a heading row over its content, revealed once on scroll. */
+export function HomeSection({ id, title, description, action, children, className }: HomeSectionProps) {
   const headingId = `${id}-heading`
   return (
     <section id={id} aria-labelledby={headingId} className={cn('min-w-0 scroll-mt-20', className)}>
       <Reveal>
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line/[0.06] pb-3">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="max-w-2xl">
-            <p className="eyebrow flex items-center gap-2">
-              <span aria-hidden className="h-px w-5 bg-cyan" />
-              {eyebrow}
-            </p>
-            <h2 id={headingId} className="mt-1 text-lg font-semibold text-paper sm:text-xl">
+            <h2 id={headingId} className="text-xl font-semibold text-paper">
               {title}
             </h2>
             {description && <p className="mt-1 text-sm leading-relaxed text-steel-300">{description}</p>}
           </div>
           {action && (
-            <Link to={action.to} className="relative hit-area inline-flex min-h-10 items-center gap-1.5 rounded-md text-sm text-steel-300 transition-colors hover:text-cyan">
+            <Link to={action.to} className="relative hit-area inline-flex min-h-9 items-center gap-1.5 rounded-md text-sm text-cyan underline-offset-4 hover:underline">
               {action.label}
               <ArrowRight aria-hidden className="size-4" />
             </Link>

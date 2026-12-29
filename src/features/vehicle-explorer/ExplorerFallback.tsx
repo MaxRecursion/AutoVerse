@@ -45,14 +45,12 @@ export function ExplorerFallback() {
   useEffect(() => store.getState().setParam(P.ready, true), [store])
 
   const caption = system
-    ? `${getExplorerSystem(system).name}${selectedId ? ` — ${getComponent(selectedId)?.name ?? selectedId}` : ''}`
+    ? `${getExplorerSystem(system).name}${selectedId ? `: ${getComponent(selectedId)?.name ?? selectedId}` : ''}`
     : 'Whole vehicle'
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 pb-6" data-testid="explorer-fallback">
-      <p className="annotation rounded border border-line/10 bg-graphite-950/70 px-2 py-1 text-steel-400">
-        2D side view · 3D graphics are not available here
-      </p>
+      <p className="text-xs text-steel-300">3D graphics are not available here, so this is a side view.</p>
       <svg
         viewBox={`0 0 ${DIAGRAM_WIDTH} ${DIAGRAM_HEIGHT}`}
         className="h-auto max-h-[70%] w-full max-w-3xl"
@@ -92,7 +90,7 @@ export function ExplorerFallback() {
                 strokeDasharray={active ? undefined : '3 3'}
               />
               {active && (
-                <text x={z.rect.x + 4} y={z.rect.y - 4} className="fill-cyan font-mono text-[9px] uppercase">
+                <text x={z.rect.x + 4} y={z.rect.y - 4} className="fill-cyan text-[9px]">
                   {z.label}
                 </text>
               )}
@@ -102,10 +100,10 @@ export function ExplorerFallback() {
         {selectedRect && (
           <rect {...selectedRect} rx={3} className="pointer-events-none fill-amber/15 stroke-amber" strokeWidth={1.5} />
         )}
-        <text x={8} y={DIAGRAM_HEIGHT - 4} className="fill-steel-500 font-mono text-[9px] uppercase">
+        <text x={8} y={DIAGRAM_HEIGHT - 4} className="fill-steel-500 text-[9px]">
           Front
         </text>
-        <text x={DIAGRAM_WIDTH - 8} y={DIAGRAM_HEIGHT - 4} textAnchor="end" className="fill-steel-500 font-mono text-[9px] uppercase">
+        <text x={DIAGRAM_WIDTH - 8} y={DIAGRAM_HEIGHT - 4} textAnchor="end" className="fill-steel-500 text-[9px]">
           Rear
         </text>
       </svg>

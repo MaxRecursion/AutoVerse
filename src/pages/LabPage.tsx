@@ -51,7 +51,7 @@ function LabScreen({ lab }: { lab: LabDefinition }) {
     <div className="mx-auto max-w-[1600px] px-3 py-4 sm:px-4 lg:py-5">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labs', to: '/labs' }, { label: lab.shortTitle }]} />
+          <Breadcrumbs items={[{ label: 'Labs', to: '/labs' }, { label: lab.shortTitle }]} />
           <div className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <ViewTransition name={labTitleTransition(lab.id)}>
               <h1 className="text-xl font-semibold text-paper sm:text-2xl">{lab.title}</h1>
@@ -62,7 +62,7 @@ function LabScreen({ lab }: { lab: LabDefinition }) {
         <div className="flex flex-wrap items-center gap-2">
           {lab.id === 'engine' && (
             <Button asChild variant="outline" size="sm" className="h-9">
-              <Link to="/sound-lab"><AudioLines aria-hidden /> 3D engines + sound</Link>
+              <Link to="/sound-lab"><AudioLines aria-hidden /> Sound Lab</Link>
             </Button>
           )}
           {store && componentId && <LinkedPart store={store} componentId={componentId} />}
@@ -87,7 +87,7 @@ function LinkedPart({ store, componentId }: { store: LabStore; componentId: stri
   const name = getComponent(componentId)?.name ?? componentId
   return (
     <p className="flex h-9 items-center gap-1 rounded-md border border-cyan/30 bg-cyan/[0.06] pl-3 text-sm text-paper" role="status">
-      <span className="eyebrow mr-1 text-cyan">Selected</span>
+      <span className="mr-1 text-steel-400">Selected:</span>
       <span className="max-w-[14rem] truncate">{name}</span>
       <Button
         variant="ghost"
@@ -105,22 +105,21 @@ function LinkedPart({ store, componentId }: { store: LabStore; componentId: stri
 function LabNotFound({ labId }: { labId: string }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Labs', to: '/labs' }, { label: 'Lab not found' }]} />
-      <p className="eyebrow">404 · Lab</p>
-      <h1 className="mt-2 text-3xl font-semibold text-paper sm:text-4xl">We couldn’t find that lab</h1>
+      <Breadcrumbs items={[{ label: 'Labs', to: '/labs' }, { label: 'Lab not found' }]} />
+      <h1 className="text-3xl font-semibold text-paper sm:text-4xl">We couldn’t find that lab</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-steel-300">
-        There is no laboratory at{' '}
-        <code className="break-all rounded bg-graphite-800 px-1.5 py-0.5 font-mono text-sm text-paper">/labs/{labId}</code>. These are the
-        labs that exist:
+        The link may be mistyped. These are the labs:
       </p>
       <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {sortLabs(labs).map((l) => (
-          <li key={l.id} className="panel flex flex-col gap-1 p-4">
-            <Link to={labPath(l)} className="relative hit-area inline-flex min-h-9 items-center gap-1.5 font-medium text-paper hover:text-cyan">
-              {l.title}
-              <ArrowRight aria-hidden className="size-4" />
+          <li key={l.id}>
+            <Link to={labPath(l)} className="group panel flex h-full flex-col gap-1 p-4 transition-colors hover:border-cyan/40 hover:bg-graphite-850">
+              <span className="flex items-center justify-between gap-2 font-medium text-paper group-hover:text-cyan">
+                {l.title}
+                <ArrowRight aria-hidden className="size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
+              </span>
+              <span className="text-sm leading-relaxed text-steel-400">{l.summary}</span>
             </Link>
-            <p className="text-sm leading-relaxed text-steel-400">{l.summary}</p>
           </li>
         ))}
       </ul>

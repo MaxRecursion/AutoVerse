@@ -72,7 +72,7 @@ describe('LessonIsland', () => {
     expect(screen.queryByRole('navigation', { name: 'On this page' })).not.toBeInTheDocument()
     await userEvent.click(ring)
     const outline = within(screen.getByRole('navigation', { name: 'On this page' }))
-    expect(outline.getAllByRole('button').map((b) => b.textContent)).toEqual(['01The idea', '02Step by step', '03Check your understanding'])
+    expect(outline.getAllByRole('button').map((b) => b.textContent)).toEqual(['The idea', 'Step by step', 'Check your understanding'])
     expect(screen.getByText('See it work still to do.')).toBeInTheDocument()
     expect(screen.getByText('1 of 3 core stages done')).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')

@@ -24,7 +24,7 @@ const SHORT_TITLE: Readonly<Record<string, string>> = { rwd: 'Rear-wheel', fwd: 
 
 function Legend() {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-steel-400" aria-label="Legend">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-steel-400" aria-label="Legend">
       <li className="flex items-center gap-1.5">
         <svg aria-hidden width="22" height="6" className="shrink-0">
           <line x1="0" y1="3" x2="22" y2="3" strokeWidth="3" className="stroke-amber" />
@@ -44,7 +44,7 @@ function Legend() {
         Connection
       </li>
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className="inline-flex size-4 items-center justify-center rounded-full border border-amber/80 font-mono text-[9px] text-amber">
+        <span aria-hidden className="inline-flex size-4 items-center justify-center rounded-full border border-amber/80 text-[9px] text-amber">
           1
         </span>
         Step in the power path
@@ -99,17 +99,15 @@ export function SystemMapView({ map }: { map: SystemMap }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+    <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:py-6">
       <header className="max-w-3xl">
-        <p className="eyebrow">System map</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold text-paper sm:text-4xl">How the systems connect</h1>
-        <p className="mt-3 leading-relaxed text-steel-300">
-          Power leaves the engine and passes through the driveline to the wheels, while cooling, lubrication, fuel and the electrical system
-          keep the engine running. Switch layouts to see how the path changes, and select any part to learn more.
+        <h1 className="text-2xl font-semibold text-paper sm:text-3xl">System map</h1>
+        <p className="mt-2 text-sm leading-relaxed text-steel-300">
+          How power travels from the engine to the wheels, and what keeps the engine running. Select a part to see its connections.
         </p>
       </header>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <ToggleGroup
           type="single"
           variant="outline"
@@ -119,7 +117,7 @@ export function SystemMapView({ map }: { map: SystemMap }) {
           className="panel bg-graphite-950/70"
         >
           {map.layouts.map((l) => (
-            <ToggleGroupItem key={l.id} value={l.id} aria-label={l.title} className="h-10 px-3 text-sm data-[state=on]:bg-amber/15 data-[state=on]:text-amber">
+            <ToggleGroupItem key={l.id} value={l.id} aria-label={l.title} className="h-10 px-3 text-sm data-[state=on]:bg-cyan/15 data-[state=on]:text-cyan">
               <span>
                 {SHORT_TITLE[l.id] ?? l.title}
                 {SHORT_TITLE[l.id] && <span className="max-sm:hidden"> drive</span>}
@@ -143,12 +141,12 @@ export function SystemMapView({ map }: { map: SystemMap }) {
           className="relative hit-area inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm text-steel-300 hover:text-paper focus-visible:outline-2 focus-visible:outline-cyan sm:ml-auto"
         >
           <Car aria-hidden className="size-4" />
-          See the whole car in 3D
+          Explore the car in 3D
         </Link>
       </div>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section aria-label={`${layout.title} diagram`} className="rounded-xl border border-line/[0.07] bg-graphite-950 bg-blueprint p-2 sm:p-5">
+        <section aria-label={`${layout.title} diagram`} className="rounded-xl border border-line/[0.07] bg-graphite-950 p-2 sm:p-5">
           <SystemMapGraph
             graph={graph}
             label={`${layout.title}: power flow and connected systems`}

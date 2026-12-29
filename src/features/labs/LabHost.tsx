@@ -43,10 +43,7 @@ export function LabSkeleton({ variant = 'full' }: { variant?: LabViewProps['vari
           <Bone className="h-24 w-full" />
         </div>
         <div className="skeleton-delay panel relative flex w-56 flex-col gap-2 px-4 py-3">
-          <span className="flex items-center gap-2 text-xs text-steel-300">
-            <span aria-hidden className="size-2 shrink-0 rounded-full bg-cyan motion-safe:animate-pulse" />
-            Loading laboratory…
-          </span>
+          <span className="text-xs text-steel-300">Loading lab…</span>
           <div className="h-1 overflow-hidden rounded bg-graphite-700" aria-hidden>
             <div className="h-full w-full bg-cyan/60 motion-safe:animate-pulse" />
           </div>

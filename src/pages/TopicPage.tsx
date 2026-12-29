@@ -36,11 +36,9 @@ function TopicNotFound({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
       <Breadcrumbs items={[{ label: 'Learn', to: '/learn' }, { label: 'Lesson not found' }]} />
-      <p className="eyebrow">404 · Lesson</p>
-      <h1 className="mt-2 text-3xl font-semibold text-paper sm:text-4xl">We couldn’t find that lesson</h1>
+      <h1 className="text-3xl font-semibold text-paper sm:text-4xl">We couldn’t find that lesson</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-steel-300">
-        There is no lesson at <code className="rounded bg-graphite-800 px-1.5 py-0.5 font-mono text-sm text-paper">/topics/{slug}</code>. It may
-        not have been written yet, or the link may be mistyped.
+        The link may be mistyped, or the lesson may not be written yet.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button className="h-10" onClick={() => openSearch(query)}>

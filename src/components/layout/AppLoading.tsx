@@ -14,7 +14,7 @@ export function AppLoading() {
         </div>
       </header>
       <main className="grid flex-1 place-items-center p-10">
-        <p className="eyebrow motion-safe:animate-pulse" role="status">
+        <p className="skeleton-delay text-sm text-steel-400" role="status">
           Loading AutoVerse…
         </p>
       </main>

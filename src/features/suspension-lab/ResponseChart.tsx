@@ -84,7 +84,7 @@ export function ResponseChart({ className }: { className?: string }) {
           <line x1={0} x2={0} y1={CHART.top - 2} y2={CHART.height - CHART.bottom + 2} stroke="var(--color-paper)" strokeWidth={1} opacity={0.75} />
         </g>
       </svg>
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-steel-400">
+      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-steel-400">
         <span className="flex items-center gap-1">
           <span className="inline-block h-0.5 w-3 rounded bg-cyan" aria-hidden /> Body
         </span>

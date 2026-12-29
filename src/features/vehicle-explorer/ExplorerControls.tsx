@@ -92,7 +92,7 @@ export function BodyFadeControl({ className, id = 'body-fade' }: { className?: s
   const pct = Math.round(fade * 100)
   return (
     <div className={cn('flex items-center gap-3', className)}>
-      <label htmlFor={id} className="eyebrow shrink-0 text-steel-400">
+      <label htmlFor={id} className="label shrink-0">
         Body fade
       </label>
       <input
@@ -106,7 +106,7 @@ export function BodyFadeControl({ className, id = 'body-fade' }: { className?: s
         aria-valuetext={`${pct}% faded`}
         className="h-9 min-w-24 flex-1 cursor-pointer accent-cyan"
       />
-      <output htmlFor={id} className="w-10 shrink-0 text-right font-mono text-xs tabular-nums text-steel-300">
+      <output htmlFor={id} className="w-10 shrink-0 text-right text-xs tabular-nums text-steel-300">
         {pct}%
       </output>
     </div>

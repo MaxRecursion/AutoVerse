@@ -8,7 +8,7 @@ import { usePreferences } from '@/stores/preferences'
  * applies across lessons and labs; lesson pages keep the reader's place when it
  * changes (see useLevelScrollAnchor).
  */
-export function LevelToggle({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function LevelToggle({ className }: { className?: string }) {
   const level = usePreferences((p) => p.level)
   const setLevel = usePreferences((p) => p.setLevel)
   return (
@@ -19,8 +19,8 @@ export function LevelToggle({ compact = false, className }: { compact?: boolean;
       aria-label="Explanation level"
       className={className}
       options={[
-        { value: 'beginner', label: compact ? 'Basic' : 'Beginner' },
-        { value: 'technical', label: compact ? 'Tech' : 'Technical' },
+        { value: 'beginner', label: 'Beginner' },
+        { value: 'technical', label: 'Technical' },
       ]}
     />
   )

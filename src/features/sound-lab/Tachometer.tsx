@@ -79,22 +79,22 @@ export function Tachometer({ bus, redlineRpm, reduced }: TachometerProps) {
           <line x1={CX} y1={CY + 6} x2={CX} y2={CY - R + 7} stroke="var(--color-amber)" strokeWidth={2} strokeLinecap="round" />
         </g>
         <circle cx={CX} cy={CY} r={4} fill="var(--color-graphite-850)" stroke="var(--color-amber)" strokeWidth={1.5} />
-        <text x={CX} y={CY + 22} textAnchor="middle" className="fill-steel-500 font-mono text-[6px] uppercase tracking-[0.2em]">
+        <text x={CX} y={CY + 22} textAnchor="middle" className="fill-steel-400 text-[7px]">
           ×1000 rpm
         </text>
       </svg>
-      <output aria-label="Actual engine speed" aria-live="off" className="-mt-1 flex items-baseline justify-center gap-1 font-mono">
+      <output aria-label="Actual engine speed" aria-live="off" className="-mt-1 flex items-baseline justify-center gap-1">
         <span ref={readout} data-testid="sound-lab-tach" className="text-base tabular-nums text-paper">
           0
         </span>
-        <span className="text-[10px] text-steel-400">rpm</span>
+        <span className="text-xs text-steel-400">rpm</span>
       </output>
       <span
         aria-hidden
         ref={limiter}
         data-testid="sound-lab-limiter"
         data-on="false"
-        className="absolute left-1/2 top-[38%] -translate-x-1/2 rounded-sm border border-danger/50 bg-danger/15 px-1 font-mono text-[8px] uppercase tracking-wider text-danger opacity-0 transition-opacity duration-150 data-[on=true]:opacity-100"
+        className="absolute left-1/2 top-[38%] -translate-x-1/2 rounded-sm border border-danger/50 bg-danger/15 px-1 text-[9px] font-medium text-danger opacity-0 transition-opacity duration-150 data-[on=true]:opacity-100"
       >
         Limiter
       </span>

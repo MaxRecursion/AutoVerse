@@ -38,7 +38,7 @@ describe('learning navigation', () => {
   it('/learn lists topics and a topic link opens its lesson', async () => {
     const user = userEvent.setup()
     const router = renderAt('/learn')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Every lesson, one place' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'All lessons' })).toBeInTheDocument()
 
     const engineGroup = within(screen.getByRole('region', { name: /^Engine/ }))
     const card = engineGroup.getByRole('link', { name: /Fixture engine cycle/ })
@@ -84,7 +84,7 @@ describe('learning navigation', () => {
     renderAt('/learn/engine')
     const reading = within(await screen.findByRole('region', { name: 'Further reading' }))
     const links = () => reading.getAllByRole('link')
-    expect(links()).toHaveLength(8)
+    expect(links()).toHaveLength(4)
     for (const link of links()) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))

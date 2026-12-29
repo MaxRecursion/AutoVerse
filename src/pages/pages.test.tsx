@@ -38,14 +38,14 @@ describe('LabPage (/labs/:labId)', () => {
   it('shows a not-found state that links to every registered lab', async () => {
     renderAt('/labs/warp-drive')
     expect(await screen.findByRole('heading', { level: 1, name: 'We couldn’t find that lab' })).toBeInTheDocument()
-    for (const lab of labs) expect(screen.getByRole('link', { name: lab.title })).toHaveAttribute('href', `/labs/${lab.id}`)
+    for (const lab of labs) expect(screen.getByRole('link', { name: new RegExp(`^${lab.title}`) })).toHaveAttribute('href', `/labs/${lab.id}`)
   })
 })
 
 describe('HomePage (/)', () => {
   it('lazy-mounts the engine hero with its own transport', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { level: 1, name: /See it move\. Hear it fire/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'See and hear how cars work' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /(Play|Pause) engine animation/ }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Open the engine lab/ })).toHaveAttribute('href', '/labs/engine')
   })

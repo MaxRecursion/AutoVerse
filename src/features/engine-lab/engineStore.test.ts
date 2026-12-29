@@ -37,9 +37,9 @@ describe('engineLabConfig', () => {
   })
 
   it('formats the timeline readout', () => {
-    expect(formatEngineProgress(127 / 720)).toBe('127° · Intake')
-    expect(formatEngineProgress(0.5)).toBe('360° · Power')
-    expect(formatEngineProgress(719.8 / 720)).toBe('719° · Exhaust')
+    expect(formatEngineProgress(127 / 720)).toBe('127°')
+    expect(formatEngineProgress(0.5)).toBe('360°')
+    expect(formatEngineProgress(719.8 / 720)).toBe('719°')
   })
 })
 

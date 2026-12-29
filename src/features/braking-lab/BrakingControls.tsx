@@ -157,7 +157,7 @@ function SurfacePicker({ value }: { value: SurfaceId }) {
   return (
     <fieldset className="flex items-center gap-1.5">
       <legend className="sr-only">Road surface</legend>
-      <span className="eyebrow max-sm:sr-only" aria-hidden>
+      <span className="label max-sm:sr-only" aria-hidden>
         Road
       </span>
       <div className="flex rounded-lg border border-line/[0.08] bg-graphite-900/70 p-0.5">
@@ -229,7 +229,7 @@ function ParamSlider({
     <div className="flex min-h-9 items-center gap-2.5">
       <label htmlFor={id} className="w-[5.5rem] shrink-0 text-xs text-steel-300">
         {label}
-        <span className="block font-mono text-[11px] tabular-nums text-paper">
+        <span className="block text-xs tabular-nums text-paper">
           {value} {unit}
         </span>
       </label>

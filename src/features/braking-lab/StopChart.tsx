@@ -76,7 +76,7 @@ export function StopChart({ className }: { className?: string }) {
           </text>
         </g>
       </svg>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-steel-400" aria-hidden>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-steel-400" aria-hidden>
         <Key colour={C.vehicle}>Car speed</Key>
         <Key colour={C.wheel}>Wheel speed</Key>
         <Key colour={C.pressure}>Caliper pressure</Key>

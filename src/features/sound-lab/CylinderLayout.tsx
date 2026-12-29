@@ -178,7 +178,7 @@ export function CylinderLayout({ spec, events, bankAngle, sense, bus, animating,
     <figure className="min-w-0 rounded-xl border border-line/[0.08] bg-graphite-950/60 p-4" data-testid={testId} data-bank-angle={angle}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="text-sm font-semibold text-paper">Cylinder layout</h3>
-        <p className="flex flex-wrap gap-3 font-mono text-[10px] text-steel-400">
+        <p className="flex flex-wrap gap-3 text-xs text-steel-400">
           {inline ? (
             <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-cyan" />One cylinder row</span>
           ) : (
@@ -190,7 +190,7 @@ export function CylinderLayout({ spec, events, bankAngle, sense, bus, animating,
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rotate-45 bg-paper" />{diesel ? 'Injection and flame (diesel)' : 'Spark and flame'}</span>
         </p>
       </div>
-      <div className="mt-3 overflow-x-auto rounded-lg bg-blueprint" tabIndex={0} role="region" aria-label="Cylinder schematic; scroll horizontally on a small screen to inspect every cylinder">
+      <div className="mt-3 overflow-x-auto rounded-lg" tabIndex={0} role="region" aria-label="Cylinder schematic; scroll horizontally on a small screen to inspect every cylinder">
         <svg viewBox="0 0 600 248" role="img" aria-labelledby={`${id}-title ${id}-description`} className="h-auto w-full min-w-[480px]">
           <title id={`${id}-title`}>{`${spec.name}: ${sectionLabel}.`}</title>
           <desc id={`${id}-description`}>
@@ -201,8 +201,8 @@ export function CylinderLayout({ spec, events, bankAngle, sense, bus, animating,
             {diesel ? ' This is a diesel: each chamber lights when fuel is injected into air heated by compression, so it shows an injector and its spray rather than a spark plug.' : ''}
             {' '}Proportions are illustrative.
           </desc>
-          <text x="28" y="24" className="fill-steel-400 font-mono text-[11px]">
-            {inline ? 'INLINE · ONE ROW' : spec.layout === 'flat' ? 'BOXER · OPPOSED BANKS' : `V LAYOUT · ${angle}° BANK ANGLE`}
+          <text x="28" y="24" className="fill-steel-400 text-[12px]">
+            {inline ? 'Inline: one row' : spec.layout === 'flat' ? 'Boxer: opposed banks' : `V layout: ${angle}° bank angle`}
           </text>
           <path d={`M24 ${geo.crankY}H576`} stroke="var(--color-steel-500)" strokeWidth="2" strokeDasharray="4 5" />
           {sections.map((section) => {

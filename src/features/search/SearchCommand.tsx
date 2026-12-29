@@ -101,7 +101,7 @@ export function SearchCommand() {
       >
         <Search aria-hidden />
         <span className="hidden text-sm sm:inline">Search</span>
-        <kbd aria-hidden className="ml-auto hidden rounded border border-line/10 bg-graphite-800 px-1.5 font-mono text-[10px] text-steel-400 sm:inline">
+        <kbd aria-hidden className="ml-auto hidden rounded border border-line/10 bg-graphite-800 px-1.5 font-mono text-xs text-steel-400 sm:inline">
           {apple ? '⌘K' : 'Ctrl K'}
         </kbd>
       </Button>
@@ -130,7 +130,7 @@ export function SearchCommand() {
               <SearchResults query={query} onSelect={go} onTour={tour} />
             )}
           </Command>
-          <div className="hidden items-center gap-4 border-t border-line/[0.06] px-3 py-2 text-[11px] text-steel-500 sm:flex" aria-hidden>
+          <div className="hidden items-center gap-4 border-t border-line/[0.06] px-3 py-2 text-xs text-steel-400 sm:flex" aria-hidden>
             <span>
               <kbd className="font-mono">↑↓</kbd> move
             </span>
@@ -270,7 +270,7 @@ function ResultItem({ doc, icon: Icon, onSelect }: { doc: SearchDoc; icon: typeo
       </span>
       <span className="sr-only">({KIND_LABEL[doc.kind]})</span>
       {doc.interactive && doc.kind !== 'lab' && (
-        <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-cyan sm:inline" aria-hidden>
+        <span className="hidden shrink-0 text-xs text-steel-400 sm:inline" aria-hidden>
           3D
         </span>
       )}

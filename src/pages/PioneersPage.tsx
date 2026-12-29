@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router'
-import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { PioneerCard } from '@/components/learning/PioneerCard'
 import { useDocumentTitle } from '@/components/learning/useDocumentTitle'
 import { Button } from '@/components/ui/button'
@@ -27,16 +26,12 @@ export default function PioneersPage() {
   const reduced = usePrefersReducedMotion()
   const system = params.get('system') ?? 'all'
   const focus = params.get('focus')
-  const [query, setQuery] = useState('')
+  const query = params.get('q') ?? ''
   // Explicit choices only; a deep-linked card is open until the reader says otherwise.
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const isOpen = (id: string) => open[id] ?? id === focus
 
-  const systems = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const p of pioneers) counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1)
-    return categories.filter((c) => counts.has(c.id)).map((c) => ({ category: c, count: counts.get(c.id) ?? 0 }))
-  }, [])
+  const systems = useMemo(() => categories.filter((c) => pioneers.some((p) => p.categoryId === c.id)), [])
 
   const q = normalizeText(query.trim())
   const visible = useMemo(
@@ -55,28 +50,27 @@ export default function PioneersPage() {
     return () => clearTimeout(timer)
   }, [focus, reduced])
 
-  const setSystem = (id: string) => {
-    const next = new URLSearchParams(params)
-    next.delete('focus')
-    if (id === 'all') next.delete('system')
-    else next.set('system', id)
-    setParams(next, { replace: true })
-  }
+  // System and search text live in the URL, so a refresh or a shared link shows the same engineers.
+  const setFilter = (key: 'system' | 'q', value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('focus')
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true, preventScrollReset: true },
+    )
   const allOpen = visible.length > 0 && visible.every((p) => isOpen(p.id))
   const years = pioneers.length ? `${pioneers[0]!.sortYear}–${pioneers[pioneers.length - 1]!.sortYear}` : ''
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Pioneers' }]} />
+    <div className="mx-auto max-w-[1400px] px-4 pb-12 pt-5 sm:px-6 lg:pt-6">
       <header>
-        <p className="eyebrow text-amber">Engineering history</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">The engineers behind the parts</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">The engineers behind the parts</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-steel-300">
-          Every part in a car was somebody’s problem first. Here are {pioneers.length} of the people who solved them, from {years}, each linked to the
-          lessons and parts they shaped.
-        </p>
-        <p className="mt-2 max-w-3xl text-xs text-steel-400">
-          Each story is retold in our own words from the source it cites. Where historians disagree, or a popular tale is doubtful, the card says so.
+          {pioneers.length} engineers from {years}. Every story cites its sources and says where credit is disputed.
         </p>
       </header>
 
@@ -84,13 +78,13 @@ export default function PioneersPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="relative block flex-1">
             <span className="sr-only">Search engineers</span>
-            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel-500" />
+            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel-400" />
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => setFilter('q', e.target.value)}
               placeholder="Search a name, part or idea…"
-              className="h-10 w-full rounded-lg border border-input bg-graphite-900 pl-9 pr-3 text-sm placeholder:text-steel-500 pointer-coarse:h-12"
+              className="h-10 w-full rounded-lg border border-input bg-graphite-900 pl-9 pr-3 text-base placeholder:text-steel-400 pointer-coarse:h-12 sm:text-sm"
             />
           </label>
           <Button
@@ -103,12 +97,12 @@ export default function PioneersPage() {
           </Button>
         </div>
         <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1 pointer-coarse:py-1" role="group" aria-label="Filter by system">
-          <Chip active={system === 'all'} onClick={() => setSystem('all')}>
-            All systems <span className="text-steel-500">{pioneers.length}</span>
+          <Chip active={system === 'all'} onClick={() => setFilter('system', '')}>
+            All systems
           </Chip>
-          {systems.map(({ category, count }) => (
-            <Chip key={category.id} active={system === category.id} onClick={() => setSystem(category.id)}>
-              {category.title} <span className="text-steel-500">{count}</span>
+          {systems.map((category) => (
+            <Chip key={category.id} active={system === category.id} onClick={() => setFilter('system', category.id)}>
+              {category.title}
             </Chip>
           ))}
         </div>
@@ -119,18 +113,26 @@ export default function PioneersPage() {
       </p>
 
       {eras.length === 0 ? (
-        <p className="mt-12 text-center text-steel-400">No engineers match “{query}”{system !== 'all' ? ` in ${getCategory(system)?.title ?? system}` : ''}.</p>
+        <div className="mt-12 flex flex-col items-center gap-3 text-center">
+          <p className="text-steel-300">
+            No engineers match{query ? ` “${query}”` : ''}
+            {system !== 'all' ? ` in ${getCategory(system)?.title ?? system}` : ''}.
+          </p>
+          <Button variant="outline" className="h-10" onClick={() => setParams({}, { replace: true })}>
+            Clear search and filters
+          </Button>
+        </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-6">
+        <div className="mt-6 flex flex-col gap-10">
           {eras.map(({ era, items }) => (
             <section key={era.id} aria-labelledby={`era-${era.id}`}>
               <div className="flex items-baseline gap-3">
                 <h2 id={`era-${era.id}`} className="text-xl font-semibold">
                   {era.label}
                 </h2>
-                <span className="font-mono text-xs text-amber">{era.range}</span>
+                <span className="text-sm tabular-nums text-steel-400">{era.range}</span>
               </div>
-              <ol className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+              <ol className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {items.map((p) => (
                   <li key={p.id} className="relative">
                     <PioneerCard pioneer={p} showSystem open={isOpen(p.id)} onOpenChange={(v) => setOpen((o) => ({ ...o, [p.id]: v }))} />
@@ -153,7 +155,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={cn(
         'relative hit-area inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors',
-        active ? 'border-amber/60 bg-amber/10 text-amber' : 'border-line/10 text-steel-300 hover:border-line/25 hover:text-paper',
+        active ? 'border-cyan/60 bg-cyan/10 text-cyan' : 'border-line/10 text-steel-300 hover:border-line/25 hover:text-paper',
       )}
     >
       {children}

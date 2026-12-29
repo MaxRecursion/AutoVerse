@@ -52,7 +52,7 @@ export function AnimationControls({ className }: { className?: string }) {
         <Button size="icon" variant="ghost" onClick={() => s.restart()} aria-label="Restart">
           <RotateCcw />
         </Button>
-        {/* Shrinks first; on a narrow row a long readout ("400° · Compression") wraps onto two short lines within the row height. */}
+        {/* Shrinks first; on a narrow row a long readout wraps onto two short lines within the row height. */}
         <span
           className="annotation ml-1 min-w-0 flex-1 break-words leading-tight tabular-nums sm:min-w-24 sm:flex-none"
           aria-live="off"
@@ -64,16 +64,16 @@ export function AnimationControls({ className }: { className?: string }) {
         <Button
           size="sm"
           variant="ghost"
-          className="ml-auto h-9 min-w-9 shrink-0 px-1.5 font-mono text-xs tabular-nums sm:hidden"
+          className="ml-auto h-9 min-w-9 shrink-0 px-1.5 text-xs tabular-nums sm:hidden"
           onClick={() => s.setSpeed(nextSpeed(config.speeds, speed))}
           aria-label={`Playback speed ${speed}×, change`}
         >
           {speed}×
         </Button>
         <label className="ml-auto flex shrink-0 items-center gap-1.5 max-sm:hidden">
-          <span className="eyebrow">Speed</span>
+          <span className="label">Speed</span>
           <select
-            className="h-8 rounded-md border border-input bg-graphite-850 px-2 font-mono text-xs"
+            className="h-8 rounded-md border border-input bg-graphite-850 px-2 text-xs tabular-nums"
             value={speed}
             onChange={(e) => s.setSpeed(Number(e.target.value))}
             aria-label="Playback speed"

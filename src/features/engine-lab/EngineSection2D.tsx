@@ -298,12 +298,12 @@ function SectionDrawing({ state, className }: { state: EngineState; className?: 
       )}
       {state.spark > 0 && <circle cx={sparkX} cy={sparkY} r={3 + 10 * state.spark} fill={INK.spark} opacity={state.spark} />}
 
-      <g fontFamily="var(--font-mono)" fontSize={9} fill={INK.text} letterSpacing="0.08em">
+      <g fontSize={9} fill={INK.text}>
         <text x={vb.x + 6} y={vb.y + 14}>
-          INTAKE
+          Intake
         </text>
         <text x={vb.x + vb.width - 6} y={vb.y + 14} textAnchor="end">
-          EXHAUST
+          Exhaust
         </text>
       </g>
     </svg>
@@ -314,7 +314,7 @@ function SectionDrawing({ state, className }: { state: EngineState; className?: 
 function SectionCaption({ state }: { state: EngineState }) {
   return (
     <p className="annotation text-center tabular-nums" aria-live="off">
-      {formatDegrees(state.crankDeg)} · {strokeLabel(state.stroke)} · intake {valveStateLabel(state.intakeOpen).toLowerCase()} · exhaust{' '}
+      {strokeLabel(state.stroke)} at {formatDegrees(state.crankDeg)}: intake {valveStateLabel(state.intakeOpen).toLowerCase()}, exhaust{' '}
       {valveStateLabel(state.exhaustOpen).toLowerCase()}
     </p>
   )
@@ -439,8 +439,8 @@ function ValveTimingChart({ state }: { state: EngineState }) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="eyebrow">Valve timing</span>
-        <span className="annotation text-steel-400">lift vs crank angle · drag to scrub</span>
+        <span className="text-sm font-semibold text-paper">Valve timing</span>
+        <span className="label">Drag to move the crank</span>
       </figcaption>
       <ScrubbableChart label="Valve-timing chart: crank angle" deg={deg} height={LIFT_CHART.h}>
         <ChartFrame deg={deg} top={top} base={base} showStrokeNames />
@@ -485,8 +485,8 @@ function PressureChart({ state }: { state: EngineState }) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="eyebrow">Cylinder pressure</span>
-        <span className="annotation text-amber">illustrative model · not measured data</span>
+        <span className="text-sm font-semibold text-paper">Cylinder pressure</span>
+        <span className="label">Illustrative</span>
       </figcaption>
       <ScrubbableChart label="Illustrative cylinder-pressure chart: crank angle" deg={deg} height={PRESSURE_CHART.h}>
         <ChartFrame deg={deg} top={top} base={base} showStrokeNames={false} />
@@ -562,7 +562,7 @@ export function EngineSection2D({ variant = 'panel' }: EngineSection2DProps) {
   return (
     <div className="flex flex-col gap-5">
       <figure className="flex flex-col gap-2">
-        <div className="rounded-lg border border-line/[0.06] bg-graphite-950 bg-blueprint p-2">
+        <div className="rounded-lg border border-line/[0.06] bg-graphite-950 p-2">
           <SectionDrawing state={state} className="mx-auto h-[min(520px,62dvh)] w-auto max-w-full" />
         </div>
         <figcaption>

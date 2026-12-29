@@ -74,7 +74,7 @@ export function lessonStages(facts: LessonFacts, signals: LessonSignals | undefi
       optional: true,
       done: !!sig.deeper,
       target: 'deeper',
-      detail: sig.deeper ? 'You explored the engineering detail.' : 'Optional: open a deeper panel or switch to Technical.',
+      detail: sig.deeper ? 'You explored the engineering detail.' : 'Open a deeper panel or switch to Technical.',
     })
   }
 
@@ -96,7 +96,7 @@ export function lessonStages(facts: LessonFacts, signals: LessonSignals | undefi
       optional: true,
       done: !!sig.story,
       target: 'story',
-      detail: sig.story ? 'You met the engineer.' : 'Optional: who worked this out?',
+      detail: sig.story ? 'You read the story.' : 'Read who worked this out.',
     })
   }
   return stages

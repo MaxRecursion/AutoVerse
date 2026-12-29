@@ -62,13 +62,6 @@ export function resolveRecent(
 /** "Start Learning" goes to the next unfinished lesson of the beginner path, or the lesson index. */
 export const startLearningHref = (next: Pick<Topic, 'slug'> | undefined): string => (next ? topicHref(next) : '/learn')
 
-/** Sum of lesson durations, in minutes. */
-export const totalMinutes = (list: readonly Pick<Topic, 'estimatedDuration'>[]): number =>
-  list.reduce((sum, t) => sum + t.estimatedDuration, 0)
-
-/** Example searches offered next to the homepage search entry (each must find something; see tests). */
-export const SEARCH_SUGGESTIONS = ['Piston', 'Camshaft', 'Differential', 'Tyre grip', 'Alternator'] as const
-
 /**
  * A search query guessed from a path that did not resolve:
  * "/topics/brake-pads" → "brake pads". Empty for "/" or non-word paths.

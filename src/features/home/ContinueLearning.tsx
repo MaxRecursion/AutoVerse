@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import { CircleCheck } from 'lucide-react'
 import { Link } from 'react-router'
-import { CategoryIcon } from '@/components/learning/CategoryIcon'
 import { topicHref } from '@/components/learning/labels'
 import { formatDate, formatRelativeTime } from '@/features/progress/time'
-import { getCategory, getTopic } from '@/lib/content'
+import { getTopic } from '@/lib/content'
 import { useProgress } from '@/stores/progress'
 import { HomeSection } from './HomeSection'
 import { resolveRecent } from './homeData'
@@ -17,43 +16,24 @@ export function ContinueLearning() {
   if (items.length === 0) return null
 
   return (
-    <HomeSection id="continue" eyebrow="Recently viewed" title="Your recent lessons" action={{ to: '/progress', label: 'All progress' }}>
-      <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {items.map(({ topic, at }) => {
-          const category = getCategory(topic.categoryId)
-          const done = !!completed[topic.id]
-          return (
-            <li key={topic.id}>
-              <Link
-                to={topicHref(topic)}
-                className="group panel flex h-full flex-col gap-2 p-4 transition-colors hover:border-cyan/35 hover:bg-graphite-850/90"
-              >
-                <span className="text-base font-medium leading-snug text-paper transition-colors group-hover:text-cyan">{topic.title}</span>
-                {category && (
-                  <span className="flex items-center gap-1.5 text-xs text-steel-400">
-                    <CategoryIcon name={category.icon} className="size-3.5" />
-                    {category.title}
-                  </span>
-                )}
-                <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-steel-400">
-                  <span>
-                    Viewed{' '}
-                    <time dateTime={at} title={formatDate(at)}>
-                      {formatRelativeTime(at)}
-                    </time>
-                  </span>
-                  {done && (
-                    <span className="inline-flex items-center gap-1 text-ok">
-                      <CircleCheck aria-hidden className="size-3.5" />
-                      Completed
-                    </span>
-                  )}
-                  {!done && <span className="text-steel-300">In progress</span>}
+    <HomeSection id="continue" title="Recently viewed" action={{ to: '/progress', label: 'My progress' }}>
+      <ul className="panel divide-y divide-line/[0.06] overflow-hidden">
+        {items.map(({ topic, at }) => (
+          <li key={topic.id}>
+            <Link to={topicHref(topic)} className="group flex min-h-12 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-tint/[0.04]">
+              <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-paper group-hover:text-cyan">{topic.title}</span>
+              {completed[topic.id] && (
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs text-ok">
+                  <CircleCheck aria-hidden className="size-3.5" />
+                  Completed
                 </span>
-              </Link>
-            </li>
-          )
-        })}
+              )}
+              <time dateTime={at} title={formatDate(at)} className="shrink-0 text-xs text-steel-400">
+                {formatRelativeTime(at)}
+              </time>
+            </Link>
+          </li>
+        ))}
       </ul>
     </HomeSection>
   )

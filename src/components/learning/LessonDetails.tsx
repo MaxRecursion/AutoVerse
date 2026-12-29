@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleAlert, CircleCheck, ExternalLink } from 'lucide-react'
+import { ArrowUpRight, ExternalLink } from 'lucide-react'
 import { PracticeButton } from '@/features/practice/PracticeButton'
 import { glossaryEntriesFor } from '@/lib/glossaryData'
 import type { Topic } from '@/lib/schemas'
@@ -11,14 +11,14 @@ export function KeyConcepts({ concepts }: { concepts: Topic['keyConcepts'] }) {
   const entries = glossaryEntriesFor(concepts.map((k) => k.term))
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {concepts.map((k) => (
-          <div key={k.term} data-anchor className="panel flex min-w-0 flex-col gap-2 p-4">
+          <div key={k.term} data-anchor className="flex min-w-0 flex-col gap-1.5">
             <dt className="font-medium text-paper">{k.term}</dt>
             <dd className="text-sm leading-relaxed text-steel-300">{k.definition}</dd>
             {k.equation && (
               <dd>
-                <code className="block overflow-x-auto whitespace-pre rounded-md border border-line/[0.06] bg-graphite-950 px-3 py-2 font-mono text-[13px] text-amber">
+                <code className="block overflow-x-auto whitespace-pre rounded-md bg-graphite-850 px-3 py-2 font-mono text-[13px] text-paper">
                   {k.equation}
                 </code>
               </dd>
@@ -33,23 +33,17 @@ export function KeyConcepts({ concepts }: { concepts: Topic['keyConcepts'] }) {
 
 export function Misconceptions({ items }: { items: Topic['misconceptions'] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="divide-y divide-line/[0.06]">
       {items.map((m) => (
-        <li key={m.myth} data-anchor className="grid overflow-hidden rounded-xl border border-line/[0.07] sm:grid-cols-2">
-          <div className="flex gap-3 bg-danger/[0.05] p-4">
-            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-            <p className="text-sm leading-relaxed text-steel-300">
-              <span className="eyebrow mb-1 block text-danger">Myth</span>
-              {m.myth}
-            </p>
-          </div>
-          <div className="flex gap-3 border-t border-line/[0.06] bg-ok/[0.04] p-4 sm:border-l sm:border-t-0">
-            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
-            <p className="text-sm leading-relaxed text-steel-300">
-              <span className="eyebrow mb-1 block text-ok">Reality</span>
-              {m.reality}
-            </p>
-          </div>
+        <li key={m.myth} data-anchor className="grid gap-x-8 gap-y-2 py-4 text-sm leading-relaxed text-steel-300 first:pt-0 last:pb-0 sm:grid-cols-2">
+          <p>
+            <span className="block font-medium text-danger">Myth</span>
+            {m.myth}
+          </p>
+          <p>
+            <span className="block font-medium text-ok">Reality</span>
+            {m.reality}
+          </p>
         </li>
       ))}
     </ul>
@@ -58,10 +52,9 @@ export function Misconceptions({ items }: { items: Topic['misconceptions'] }) {
 
 export function PracticalExamples({ items }: { items: readonly string[] }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-steel-500">
       {items.map((ex) => (
-        <li key={ex} data-anchor className="flex gap-3 rounded-lg border border-line/[0.06] bg-graphite-900/60 px-4 py-3 text-[15px] leading-relaxed text-steel-300">
-          <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-amber" />
+        <li key={ex} data-anchor className="text-[15px] leading-relaxed text-steel-300">
           {ex}
         </li>
       ))}
@@ -74,8 +67,7 @@ export function RelatedTopics({ prerequisites, related }: { prerequisites: reado
     <div className="flex flex-col gap-6">
       {prerequisites.length > 0 && (
         <div>
-          <h3 className="mb-1 text-base font-semibold text-paper">Read first</h3>
-          <p className="mb-3 text-sm text-steel-400">These lessons introduce ideas this one builds on.</p>
+          <h3 className="mb-3 text-base font-semibold text-paper">Read first</h3>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {prerequisites.map((t) => (
               <li key={t.id}>
@@ -87,7 +79,7 @@ export function RelatedTopics({ prerequisites, related }: { prerequisites: reado
       )}
       {related.length > 0 && (
         <div>
-          <h3 className="mb-3 text-base font-semibold text-paper">Related lessons</h3>
+          <h3 className="mb-3 text-base font-semibold text-paper">Read next</h3>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((t) => (
               <li key={t.id}>
@@ -129,12 +121,11 @@ export function SourcesAndAttribution({ topic }: { topic: Topic }) {
                   <span>{s.title}</span>
                   <span className="text-xs text-steel-400 group-hover:no-underline">
                     {s.publisher ?? hostOf(s.url)}
-                    {s.accessed && ` · consulted ${s.accessed}`}
+                    {s.accessed && `, consulted ${s.accessed}`}
                   </span>
                   <ExternalLink aria-hidden className="size-3.5 self-center" />
                   <span className="sr-only">(external site, opens in a new tab)</span>
                 </a>
-                {s.note && <p className="text-xs text-steel-400">{s.note}</p>}
               </li>
             ))}
           </ul>
@@ -143,8 +134,8 @@ export function SourcesAndAttribution({ topic }: { topic: Topic }) {
         <p className="text-steel-400">No external sources are listed for this lesson.</p>
       )}
 
-      <dl className="grid gap-x-6 gap-y-2 rounded-xl border border-line/[0.07] bg-graphite-900/60 p-4 sm:grid-cols-[auto_1fr]">
-        <dt className="annotation text-steel-400">Licence</dt>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+        <dt className="text-steel-400">Licence</dt>
         <dd className="text-steel-300">
           {topic.licence.url ? (
             <a href={topic.licence.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan hover:underline">
@@ -154,18 +145,18 @@ export function SourcesAndAttribution({ topic }: { topic: Topic }) {
           ) : (
             topic.licence.name
           )}
-          {topic.licence.holder && <span className="text-steel-400"> · {topic.licence.holder}</span>}
+          {topic.licence.holder && <span className="text-steel-400">, {topic.licence.holder}</span>}
         </dd>
         {topic.attribution && (
           <>
-            <dt className="annotation text-steel-400">Attribution</dt>
+            <dt className="text-steel-400">Attribution</dt>
             <dd className="text-steel-300">{topic.attribution}</dd>
           </>
         )}
         {topic.modelAsset && (
           <>
-            <dt className="annotation text-steel-400">3D model</dt>
-            <dd className="text-steel-300">Uses the third-party model asset “{topic.modelAsset}”; its author and licence are recorded in the model manifest.</dd>
+            <dt className="text-steel-400">3D model</dt>
+            <dd className="text-steel-300">Uses the third-party model “{topic.modelAsset}”. Its author and licence are listed under Sources & credits.</dd>
           </>
         )}
       </dl>

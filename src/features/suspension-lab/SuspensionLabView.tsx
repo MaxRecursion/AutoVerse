@@ -43,7 +43,7 @@ function SuspensionReadouts() {
   })
   return (
     <div className="panel w-fit px-2.5 py-1.5" data-testid="suspension-readouts">
-      <dl ref={root} className="grid grid-cols-[auto_auto] gap-x-3 font-mono text-[11px] leading-5">
+      <dl ref={root} className="grid grid-cols-[auto_auto] gap-x-3 text-xs leading-5">
         <dt className="text-cyan">Body</dt>
         <dd data-readout="body" className="text-right tabular-nums text-paper" />
         <dt className="text-amber">Wheel</dt>
@@ -54,7 +54,7 @@ function SuspensionReadouts() {
         <dt className="text-steel-400 max-sm:hidden">Tyre load</dt>
         <dd data-readout="load" className="text-right tabular-nums text-paper data-[airborne=true]:text-danger max-sm:hidden" />
       </dl>
-      <p className="mt-0.5 max-w-[11rem] font-mono text-[10px] leading-snug text-steel-400">{SLOW_MOTION}× slower than real time · illustrative</p>
+      <p className="mt-0.5 max-w-[11rem] text-xs leading-snug text-steel-400">Illustrative, {SLOW_MOTION}× slower than real time</p>
     </div>
   )
 }

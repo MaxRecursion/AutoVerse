@@ -1,5 +1,5 @@
 import { defineLabConfig, type LabCue } from '@/lib/simulation/labStore'
-import { SPARK_ANGLE, crankAngleFromProgress, progressFromCrankAngle, strokeAt, strokeLabel } from './kinematics'
+import { SPARK_ANGLE, crankAngleFromProgress, progressFromCrankAngle, strokeAt } from './kinematics'
 
 /**
  * Engine laboratory timeline (pure — no three.js, eagerly imported by the
@@ -34,11 +34,11 @@ export const ENGINE_CUES: LabCue[] = [
 /** The active cue is the stroke the piston is in: intake → compression → power → exhaust. */
 export const deriveEngineCue = (progress: number) => strokeAt(crankAngleFromProgress(progress))
 
-/** Timeline readout, e.g. "127° · Intake". */
+/** Timeline readout, e.g. "127°"; the badge in the scene names the stroke. */
 export function formatEngineProgress(progress: number): string {
   const deg = crankAngleFromProgress(progress)
   // Floor (not round) so the number never disagrees with the stroke name at a boundary.
-  return `${Math.floor(deg + 1e-6)}° · ${strokeLabel(strokeAt(deg))}`
+  return `${Math.floor(deg + 1e-6)}°`
 }
 
 export const engineLabConfig = defineLabConfig({

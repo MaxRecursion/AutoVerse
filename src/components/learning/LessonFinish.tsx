@@ -1,16 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Award, Box, Check, Circle, CircleCheck } from 'lucide-react'
+import { ArrowRight, Award, Check, Circle, CircleCheck } from 'lucide-react'
 import { Link } from 'react-router'
-import { AnimatedNumber } from '@/components/ui/animated-number'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import { getCourses } from '@/features/certificate/award'
 import { useProgress } from '@/stores/progress'
 import type { NextUp } from '@/features/progress/curriculum'
 import type { Stage, StageSummary } from '@/features/progress/stages'
 import type { Topic } from '@/lib/schemas'
 import { cn } from '@/lib/utils'
-import { LessonActions } from './LessonHeader'
+import { CompletedButton } from './LessonHeader'
 import { topicHref } from './labels'
 
 /** End-of-lesson card: what was covered, finish, and exactly where to go next. */
@@ -32,7 +30,7 @@ export function LessonFinish({
   const target = next.topic && next.topic.id !== topic.id ? next.topic : undefined
   const held = useProgress((s) => s.certificates)
   const certificates = getCourses().filter((c) => held[c.id] && c.topics.some((t) => t.id === topic.id))
-  const heading = complete ? 'Lesson complete' : summary.ready ? 'Ready to finish' : 'Almost there'
+  const heading = complete ? 'Lesson complete' : summary.ready ? 'Ready to finish' : 'Finish this lesson'
   return (
     <section id="finish" aria-labelledby="finish-heading" className="panel scroll-mt-28 p-5 sm:p-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -53,8 +51,8 @@ export function LessonFinish({
                 {s.done ? <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" /> : <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-steel-500" />}
                 <span className={cn(s.done ? 'text-steel-300' : 'text-paper')}>
                   <span className="font-medium">{s.label}</span>
-                  {s.optional && <span className="text-steel-500"> (optional)</span>}
-                  <span className="text-steel-400"> — {s.detail}</span>
+                  {s.optional && <span className="text-steel-400"> (optional)</span>}
+                  <span className="text-steel-400">: {s.detail}</span>
                 </span>
               </li>
             ))}
@@ -65,47 +63,37 @@ export function LessonFinish({
                 {summary.ready ? 'Finish lesson' : 'Mark complete anyway'}
               </Button>
             )}
-            <LessonActions topicId={topic.id} showComplete={complete} />
+            <CompletedButton topicId={topic.id} className="h-10" />
           </div>
-          <p className="mt-3 text-xs text-steel-500">Progress is stored only in this browser — there is no account.</p>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
           {target ? (
             <Link
               to={topicHref(target)}
-              className="group flex min-h-16 items-center gap-3 rounded-xl border border-line/[0.08] px-4 py-3 transition-colors hover:border-cyan/40"
+              className="group flex min-h-16 items-center gap-3 rounded-lg border border-line/[0.1] px-4 py-3 transition-colors hover:border-cyan/40"
             >
               <span className="min-w-0">
-                <span className="eyebrow block">{next.label}</span>
-                <span className="block truncate font-medium text-paper group-hover:text-cyan">{target.title}</span>
+                <span className="label block">{next.label}</span>
+                <span className="block font-medium leading-snug text-paper group-hover:text-cyan">{target.title}</span>
                 {next.route && (
-                  <>
-                    <span className="block truncate text-xs text-steel-400">
-                      {next.route.title} · <AnimatedNumber value={next.route.completed} /> of {next.route.topics.length} done
-                    </span>
-                    {/* The bar slides forward when finishing this lesson adds to the route. */}
-                    <Progress
-                      value={Math.round((next.route.completed / Math.max(1, next.route.topics.length)) * 100)}
-                      aria-label={`${next.route.title}: ${next.route.completed} of ${next.route.topics.length} lessons done`}
-                      className="mt-2 h-1 bg-graphite-700"
-                    />
-                  </>
+                  <span className="mt-0.5 block text-xs tabular-nums text-steel-400">
+                    {next.route.completed} of {next.route.topics.length} lessons complete in {next.route.title}
+                  </span>
                 )}
               </span>
-              {target.labId ? <Box aria-hidden className="ml-auto size-4 shrink-0 text-cyan" /> : null}
-              <ArrowRight aria-hidden className={cn('size-4 shrink-0 text-steel-400 group-hover:text-cyan', !target.labId && 'ml-auto')} />
+              <ArrowRight aria-hidden className="ml-auto size-4 shrink-0 text-steel-400 group-hover:text-cyan" />
             </Link>
           ) : (
-            <p className="rounded-xl border border-ok/30 bg-ok/[0.06] p-4 text-sm text-ok">You have finished everything on this route.</p>
+            <p className="text-sm text-ok">Every lesson in this course is complete.</p>
           )}
           {certificates.map((c) => (
             <Link
               key={c.id}
               to={`/certificate/${c.id}`}
-              className="shimmer flex min-h-11 pointer-coarse:min-h-12 items-center gap-2.5 rounded-xl border border-amber/30 bg-amber/[0.05] px-4 py-2.5 text-sm text-amber shadow-[0_0_28px_-10px_rgb(246_166_58/0.6)] hover:border-amber/60"
+              className="flex min-h-11 pointer-coarse:min-h-12 items-center gap-2.5 rounded-lg border border-line/[0.1] px-4 py-2.5 text-sm text-paper transition-colors hover:border-cyan/40"
             >
-              <Award aria-hidden className="size-4 shrink-0" />
+              <Award aria-hidden className="size-4 shrink-0 text-amber" />
               <span>
                 Certificate earned: <span className="font-medium">{c.title}</span>
               </span>
@@ -113,7 +101,7 @@ export function LessonFinish({
           ))}
           {next.skipped.length > 0 && (
             <p className="text-xs leading-relaxed text-steel-400">
-              Earlier in this route you skipped{' '}
+              Still open earlier in this course:{' '}
               {next.skipped.map((t, i) => (
                 <span key={t.id}>
                   {i > 0 && ', '}
@@ -122,7 +110,6 @@ export function LessonFinish({
                   </Link>
                 </span>
               ))}
-              .
             </p>
           )}
         </div>

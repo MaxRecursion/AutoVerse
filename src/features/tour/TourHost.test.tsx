@@ -61,7 +61,7 @@ describe('TourHost', () => {
     expect(dialog).toHaveAccessibleDescription(/60-second tour/)
     expect(root).toHaveAttribute('inert')
     expect(screen.getByRole('heading', { name: 'Welcome to AutoVerse' })).toHaveFocus()
-    expect(screen.getByText(/Welcome · 1 of /)).toBeInTheDocument()
+    expect(screen.getByText(/^1 of /)).toBeInTheDocument()
   })
 
   it('spotlights the step target and puts the card next to it', async () => {
@@ -70,7 +70,7 @@ describe('TourHost', () => {
     const spot = await screen.findByTestId('tour-spotlight')
     // Target box (100, 200, 90×40) plus 8px padding on each side.
     expect(spot).toHaveStyle({ top: '92px', left: '192px', width: '106px', height: '56px' })
-    expect(screen.getByRole('dialog', { name: 'Always know what is next' })).toHaveAttribute('data-placement', 'bottom')
+    expect(screen.getByRole('dialog', { name: 'Your next lesson' })).toHaveAttribute('data-placement', 'bottom')
   })
 
   it('shows a centred card with no spotlight on steps that have no target', () => {
@@ -97,7 +97,7 @@ describe('TourHost', () => {
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('dialog', { name: 'Find your way around' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^next/i }))
-    expect(screen.getByRole('dialog', { name: 'Always know what is next' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Your next lesson' })).toBeInTheDocument()
     await user.keyboard('{ArrowLeft}')
     expect(screen.getByRole('dialog', { name: 'Find your way around' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Find your way around' })).toHaveFocus()

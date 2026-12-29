@@ -171,7 +171,6 @@ function TourOverlay() {
           className={cn('pointer-events-none absolute rounded-xl border border-cyan/60', settling && 'transition-[top,left,width,height] duration-300 ease-out')}
           style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height, boxShadow: '0 0 0 100vmax rgb(4 5 7 / 0.76)' }}
         >
-          <span aria-hidden className="absolute inset-0 rounded-xl motion-safe:animate-[tour-pulse_2.2s_ease-out_infinite]" />
         </div>
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgb(4_5_7/0.78)] backdrop-blur-[2px]" />
@@ -185,15 +184,15 @@ function TourOverlay() {
         aria-describedby="tour-body"
         data-placement={placement.placement}
         className={cn(
-          'panel absolute flex flex-col gap-3 border-cyan/30 p-4 shadow-2xl sm:p-5',
+          'panel absolute flex flex-col gap-3 bg-graphite-900 p-4 shadow-2xl sm:p-5',
           cardSize ? 'opacity-100' : 'opacity-0',
           !reduced && settling && 'transition-[top,left] duration-300 ease-out',
         )}
         style={{ top: placement.top, left: placement.left, width: placement.width }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="eyebrow text-cyan">
-            {step.chapter} · {index + 1} of {TOUR_LENGTH}
+          <p className="label tabular-nums">
+            {index + 1} of {TOUR_LENGTH}
           </p>
           <button
             type="button"
@@ -211,18 +210,12 @@ function TourOverlay() {
         <p id="tour-body" className="text-[15px] leading-relaxed text-steel-300">
           {step.body}
         </p>
-        {step.tip && <p className="rounded-lg border border-line/[0.08] bg-graphite-900/70 px-3 py-2 text-[13px] leading-snug text-steel-300">{step.tip}</p>}
+        {step.tip && <p className="text-sm leading-snug text-steel-400">{step.tip}</p>}
         {waiting && (
           <p className="text-xs text-steel-400" role="status">
-            Getting this ready…
+            Loading…
           </p>
         )}
-
-        <ol className="flex items-center gap-1.5" aria-hidden>
-          {TOUR_STEPS.map((s, i) => (
-            <li key={s.id} className={cn('h-1 flex-1 rounded-full', i < index ? 'bg-cyan/60' : i === index ? 'bg-cyan' : 'bg-tint/15')} />
-          ))}
-        </ol>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           {last ? (

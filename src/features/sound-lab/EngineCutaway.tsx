@@ -200,7 +200,6 @@ export default function EngineCutaway({ spec, events, bankAngle, sense, bus, run
               floorY={null}
               frameloop="demand"
               fallback={fallback}
-              loadingLabel="Preparing mechanical cutaway…"
               onCreated={({ camera }) => { liveCamera.current = camera }}
             >
               {v10 ? (
@@ -236,8 +235,8 @@ export default function EngineCutaway({ spec, events, bankAngle, sense, bus, run
             <p className="text-xs font-medium text-steel-300">Cylinder</p>
             <div className="flex min-w-0 gap-1.5 overflow-x-auto py-1 [scrollbar-width:thin] sm:flex-wrap sm:overflow-visible" role="group" aria-label="Choose a cylinder cutaway">
               {events.map((event) => (
-                <button key={event.index} type="button" onClick={() => inspect(event.index)} aria-label={`Inspect ${cylinderName(event)}`} aria-pressed={view === 'detail' && selected.index === event.index} className={cn('relative hit-area min-h-7 min-w-7 shrink-0 rounded-md border px-1.5 font-mono text-xs transition-colors pointer-coarse:min-h-10 pointer-coarse:min-w-10', view === 'detail' && selected.index === event.index ? 'border-cyan/50 bg-cyan/10 text-cyan' : 'border-line/10 text-steel-300 hover:border-cyan/40 hover:text-paper')}>
-                  {event.cylinder ?? `${event.bank} · ${event.index + 1}`}
+                <button key={event.index} type="button" onClick={() => inspect(event.index)} aria-label={`Inspect ${cylinderName(event)}`} aria-pressed={view === 'detail' && selected.index === event.index} className={cn('relative hit-area min-h-7 min-w-7 shrink-0 rounded-md border px-1.5 text-xs tabular-nums transition-colors pointer-coarse:min-h-10 pointer-coarse:min-w-10', view === 'detail' && selected.index === event.index ? 'border-cyan/50 bg-cyan/10 text-cyan' : 'border-line/10 text-steel-300 hover:border-cyan/40 hover:text-paper')}>
+                  {event.cylinder ?? `${event.bank}${event.index + 1}`}
                 </button>
               ))}
             </div>

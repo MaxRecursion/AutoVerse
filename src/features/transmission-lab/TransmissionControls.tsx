@@ -67,7 +67,7 @@ export function ShiftGate({ value, onChange, className }: { value: GearId; onCha
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <span id={labelId} className="eyebrow text-[10px]">
+      <span id={labelId} className="label">
         Gear
       </span>
       <div
@@ -141,7 +141,7 @@ function LabSlider({ label, shortLabel, value, min, max, step, valueText, displa
     <div className="flex min-w-0 flex-col" data-testid={testId}>
       <div className="flex items-baseline justify-between gap-2">
         {/* Visual label only: the thumb carries the accessible name, so the phone-width short label cannot change it. */}
-        <span className="eyebrow whitespace-nowrap text-[10px]" aria-hidden>
+        <span className="label whitespace-nowrap" aria-hidden>
           {shortLabel ? (
             <>
               <span className="sm:hidden">{shortLabel}</span>
@@ -151,7 +151,7 @@ function LabSlider({ label, shortLabel, value, min, max, step, valueText, displa
             label
           )}
         </span>
-        <span className={cn('truncate whitespace-nowrap font-mono text-[11px] tabular-nums', tone === 'amber' ? 'text-amber' : 'text-paper')}>{display}</span>
+        <span className={cn('truncate whitespace-nowrap text-xs tabular-nums', tone === 'amber' ? 'text-amber' : 'text-paper')}>{display}</span>
       </div>
       <SliderPrimitive.Root
         className="relative flex h-9 w-full touch-none select-none items-center"

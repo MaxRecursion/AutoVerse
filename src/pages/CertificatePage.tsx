@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ArrowRight, Check, Circle, Printer } from 'lucide-react'
+import { ArrowRight, Circle, Printer } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { topicHref } from '@/components/learning/labels'
@@ -30,7 +30,7 @@ export default function CertificatePage() {
   const status = courseStatus(course, completed, quizScores)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:py-6">
       <div>
         <Breadcrumbs items={[{ label: 'My progress', to: '/progress' }, { label: 'Certificate' }]} />
       </div>
@@ -54,14 +54,13 @@ function Earned({ course, earnedAt, averageScore }: { course: NonNullable<Return
   return (
     <>
       <header className="max-w-2xl">
-        <p className="eyebrow text-amber">Course complete</p>
-        <h1 className="mt-2 text-3xl font-semibold text-paper sm:text-4xl">Your certificate</h1>
+        <h1 className="text-2xl font-semibold text-paper sm:text-3xl">Your certificate</h1>
         <p className="mt-3 text-steel-300">
-          You finished <span className="text-paper">{course.title}</span>. Add your name, then print it or save it as a PDF from your browser’s print dialog.
+          You finished <span className="text-paper">{course.title}</span>. Add your name, then print it or save it as a PDF.
         </p>
       </header>
 
-      <div className="panel mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+      <div className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
           <span className="text-sm font-medium text-paper">Name on the certificate</span>
           <input
@@ -79,8 +78,7 @@ function Earned({ course, earnedAt, averageScore }: { course: NonNullable<Return
         </Button>
       </div>
       <p className="mt-2 text-xs text-steel-400" role="status">
-        {ready ? 'Your name is stored only in this browser.' : 'Enter your name to enable printing.'} The certificate is not independently verifiable: progress is
-        kept in your own browser.
+        {ready ? 'Your name is stored only in this browser.' : 'Enter your name to enable printing.'}
       </p>
 
       <div className="mt-8">
@@ -102,19 +100,18 @@ function Locked({ status }: { status: ReturnType<typeof courseStatus> }) {
   return (
     <>
       <header className="max-w-2xl">
-        <p className="eyebrow">Not earned yet</p>
-        <h1 className="mt-2 text-3xl font-semibold text-paper sm:text-4xl">{course.title}</h1>
-        <p className="mt-3 text-steel-300">{course.summary}</p>
+        <h1 className="text-2xl font-semibold text-paper sm:text-3xl">{course.title}</h1>
+        <p className="mt-2 text-steel-300">{course.summary}</p>
       </header>
 
-      <section aria-labelledby="needed-heading" className="panel mt-8 max-w-2xl p-5">
+      <section aria-labelledby="needed-heading" className="mt-8 max-w-2xl">
         <h2 id="needed-heading" className="text-lg font-semibold text-paper">
-          What it takes
+          Certificate not earned yet
         </h2>
-        <p className="mt-1 text-sm text-steel-300">Finish every lesson in the course and take every quiz. Your quiz scores appear on the certificate.</p>
+        <p className="mt-1 text-sm text-steel-300">Finish every lesson and take every quiz. Your average quiz score appears on the certificate.</p>
         <Progress value={status.percent} aria-label={`${status.percent}% of the way to the certificate`} className="mt-4 h-1.5 bg-graphite-700" />
         <p className="mt-2 text-sm tabular-nums text-steel-300">
-          {status.lessonsDone} of {status.lessonsTotal} lessons · {status.quizzesTaken} of {status.quizzesTotal} quizzes
+          {status.lessonsDone} of {status.lessonsTotal} lessons, {status.quizzesTaken} of {status.quizzesTotal} quizzes
         </p>
 
         {status.remainingLessons.length > 0 && (
@@ -139,7 +136,7 @@ function Locked({ status }: { status: ReturnType<typeof courseStatus> }) {
 function Checklist({ title, items }: { title: string; items: { id: string; label: string; to: string }[] }) {
   return (
     <div className="mt-5">
-      <h3 className="eyebrow">{title}</h3>
+      <h3 className="text-sm font-semibold text-paper">{title}</h3>
       <ul className="mt-2 flex flex-col">
         {items.map((i) => (
           <li key={i.id}>
@@ -156,15 +153,14 @@ function Checklist({ title, items }: { title: string; items: { id: string; label
 
 function NotFound({ id }: { id: string }) {
   return (
-    <div className="max-w-2xl">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:py-6">
       <Breadcrumbs items={[{ label: 'My progress', to: '/progress' }, { label: 'Certificate' }]} />
       <h1 className="text-3xl font-semibold text-paper">No course called “{id}”</h1>
-      <p className="mt-3 text-steel-300">Here are the courses you can earn a certificate for:</p>
+      <p className="mt-3 text-steel-300">These courses have certificates:</p>
       <ul className="mt-4 flex flex-col">
         {getCourses().map((c) => (
           <li key={c.id}>
             <Link to={`/certificate/${c.id}`} className="flex min-h-11 pointer-coarse:min-h-12 items-center gap-2 text-cyan underline-offset-4 hover:underline">
-              <Check aria-hidden className="size-4 opacity-0" />
               {c.title}
             </Link>
           </li>

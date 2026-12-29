@@ -25,7 +25,7 @@ test('finishing a lesson lights up today, starts a streak, and ticks the checkli
   await expect(page.getByRole('button', { name: new RegExp(`^${today}: .*Finished How a Car Works: The Big Picture`) })).toBeVisible()
   await expect(page.getByText('Current streak').locator('xpath=following-sibling::dd')).toContainText('1 day')
   // Finishing a lesson (and having opened one) are the only steps done so far.
-  await expect(page.getByRole('button', { name: /^Getting started/ })).toContainText('2/6')
+  await expect(page.getByRole('button', { name: /^Getting started/ })).toContainText('2 of 6 done')
 })
 
 test('clearing everything can be undone, and the calendar and stats come back', async ({ page }) => {

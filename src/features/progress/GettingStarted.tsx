@@ -1,7 +1,7 @@
 /*
  * Adapted from Watermelon UI "onboarding-checklist" (MIT), see
- * THIRD_PARTY_NOTICES.md: a collapsible card whose header shows progress as
- * segments, over a list of first steps. The steps and their evidence are
+ * THIRD_PARTY_NOTICES.md: a collapsible card whose header shows progress,
+ * over a list of first steps. Each unfinished step is one link to where it is done. The steps and their evidence are
  * AutoVerse's own (checklist.ts); nothing here ticks anything itself.
  */
 import { useId, useMemo, useState } from 'react'
@@ -17,6 +17,27 @@ import { cn } from '@/lib/utils'
 import { usePreferences } from '@/stores/preferences'
 import { useProgress } from '@/stores/progress'
 import { gettingStartedDone, gettingStartedSteps, type GettingStartedId } from './checklist'
+
+const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left'
+const ROW_ACTION = 'group outline-none transition-colors hover:bg-tint/[0.05] focus-visible:ring-2 focus-visible:ring-cyan'
+
+function StepBody({ index, label, hint, done = false }: { index: number; label: string; hint?: string; done?: boolean }) {
+  return (
+    <>
+      <span aria-hidden className={cn('grid size-5 shrink-0 place-items-center text-xs tabular-nums', done ? 'text-ok' : 'text-steel-400')}>
+        {done ? <Check className="size-4" /> : index + 1}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn('block text-sm font-medium', done ? 'text-steel-400' : 'text-paper group-hover:text-cyan')}>
+          {label}
+          {done && <span className="sr-only"> (done)</span>}
+        </span>
+        {hint && <span className="block text-xs text-steel-400">{hint}</span>}
+      </span>
+      {!done && <ArrowRight aria-hidden className="size-4 shrink-0 text-steel-400 group-hover:text-cyan" />}
+    </>
+  )
+}
 
 /**
  * The first things worth doing, with where to do each. On the home page it
@@ -47,45 +68,32 @@ export function GettingStarted({ variant }: { variant: 'home' | 'page' }) {
   const next = useCourseNextUp()
   const lessonHref = next.topic ? topicHref(next.topic) : '/learn'
   const labLesson = topics.find((t) => t.labId)
-  const where: Record<GettingStartedId, { to?: string; label: string; onClick?: () => void }> = {
-    tour: { label: 'Show me around', onClick: startTour },
-    lesson: { to: lessonHref, label: 'Open a lesson' },
-    lab: { to: labLesson ? topicHref(labLesson) : '/labs', label: 'Open a lab lesson' },
-    quiz: { to: lessonHref, label: 'Go to a lesson' },
-    finish: { to: lessonHref, label: 'Go to a lesson' },
-    certificate: { to: '/progress#certificates', label: 'See courses' },
+  const where: Record<Exclude<GettingStartedId, 'tour'>, string> = {
+    lesson: lessonHref,
+    lab: labLesson ? topicHref(labLesson) : '/labs',
+    quiz: `${lessonHref}${next.topic ? '#quiz' : ''}`,
+    finish: lessonHref,
+    certificate: '/progress#certificates',
   }
 
   if (variant === 'home' && (dismissed || allDone)) return null
 
   return (
-    <section aria-labelledby={`${bodyId}-title`} data-testid="getting-started" className="panel overflow-hidden">
+    <section aria-labelledby={`${bodyId}-title`} data-testid="getting-started" className="panel @container overflow-hidden">
       <div className="flex items-center gap-2 p-1.5 sm:p-2">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="relative hit-area flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left outline-none transition-colors hover:bg-tint/[0.03] focus-visible:ring-2 focus-visible:ring-cyan"
+          className="relative hit-area flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left outline-none transition-colors hover:bg-tint/[0.03] focus-visible:ring-2 focus-visible:ring-cyan"
         >
           <ChevronDown aria-hidden className={cn('size-5 shrink-0 text-steel-400 transition-transform duration-300', open && 'rotate-180')} />
-          <span className="min-w-0">
-            <span id={`${bodyId}-title`} className="block font-display text-base font-semibold text-paper sm:text-lg">
-              Getting started
-            </span>
-            <span className="block text-xs text-steel-400">{allDone ? 'All done. Nice work.' : 'Six first steps, ticked as you do them.'}</span>
+          <span id={`${bodyId}-title`} className="min-w-0 flex-1 text-base font-semibold text-paper">
+            Getting started
           </span>
-          {/* Progress as segments: they fill in as steps are done. */}
-          <span aria-hidden className="ml-auto flex shrink-0 items-center gap-1">
-            {steps.map((s) => (
-              <span key={s.id} className={cn('h-2 w-4 rounded-full transition-colors duration-500 sm:w-6', s.done ? 'bg-ok' : 'bg-tint/10')} />
-            ))}
-          </span>
-          <span className="shrink-0 font-mono text-xs tabular-nums text-steel-300">
-            <span className="sr-only">{count} of {steps.length} done</span>
-            <span aria-hidden>
-              {count}/{steps.length}
-            </span>
+          <span className="shrink-0 text-xs tabular-nums text-steel-400">
+            {count} of {steps.length} done
           </span>
         </button>
         {variant === 'home' && (
@@ -106,39 +114,24 @@ export function GettingStarted({ variant }: { variant: 'home' | 'page' }) {
             transition={{ type: 'spring', stiffness: 300, damping: 34 }}
             className="overflow-hidden"
           >
-            <ol className={cn('border-t border-line/[0.06] p-2 sm:p-3', variant === 'page' ? 'grid grid-cols-1 gap-2 md:grid-cols-2' : 'flex flex-col gap-0.5')}>
-              {steps.map((s, i) => {
-                const go = where[s.id]
-                return (
-                  <li key={s.id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2', variant === 'page' && 'border border-line/[0.06] bg-graphite-950/30 md:grid md:grid-cols-[24px_minmax(0,1fr)] md:items-start md:gap-x-2 md:gap-y-2')}>
-                    <span
-                      aria-hidden
-                      className={cn('grid size-6 shrink-0 place-items-center rounded-full font-mono text-[11px]', s.done ? 'bg-ok/20 text-ok' : 'border border-line/15 text-steel-300')}
-                    >
-                      {s.done ? <Check className="size-3.5" /> : i + 1}
-                    </span>
-                    <span className={cn('min-w-0 flex-1 basis-48', variant === 'page' && 'md:basis-auto')}>
-                      <span className={cn('block text-sm font-medium', s.done ? 'text-steel-400' : 'text-paper')}>
-                        {s.label}
-                        {s.done && <span className="sr-only"> (done)</span>}
-                      </span>
-                      {!s.done && <span className="block text-xs text-steel-400">{s.hint}</span>}
-                    </span>
-                    {!s.done &&
-                      (go.to ? (
-                        <Button asChild variant="outline" size="sm" className={cn('relative hit-area', variant === 'page' && 'md:col-start-2 md:w-fit md:max-w-full md:whitespace-normal md:text-left')}>
-                          <Link to={go.to}>
-                            {go.label} <ArrowRight aria-hidden />
-                          </Link>
-                        </Button>
-                      ) : (
-                        <Button variant="outline" size="sm" className={cn('relative hit-area', variant === 'page' && 'md:col-start-2 md:w-fit md:max-w-full md:whitespace-normal md:text-left')} onClick={go.onClick}>
-                          {go.label} <ArrowRight aria-hidden />
-                        </Button>
-                      ))}
-                  </li>
-                )
-              })}
+            <ol className="grid grid-cols-1 border-t border-line/[0.06] p-2 @xl:grid-cols-2">
+              {steps.map((s, i) => (
+                <li key={s.id}>
+                  {s.done ? (
+                    <div className={ROW}>
+                      <StepBody index={i} label={s.label} done />
+                    </div>
+                  ) : s.id === 'tour' ? (
+                    <button type="button" onClick={startTour} className={cn(ROW, ROW_ACTION)}>
+                      <StepBody index={i} label={s.label} hint={s.hint} />
+                    </button>
+                  ) : (
+                    <Link to={where[s.id]} className={cn(ROW, ROW_ACTION)}>
+                      <StepBody index={i} label={s.label} hint={s.hint} />
+                    </Link>
+                  )}
+                </li>
+              ))}
             </ol>
           </motion.div>
         )}

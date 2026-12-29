@@ -71,7 +71,7 @@ describe('SuspensionControls', () => {
     renderWithLab(<SuspensionControls />)
     const toggle = screen.getByRole('button', { name: /Setup/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveTextContent('Single bump · Balanced · 25 N/mm')
+    expect(toggle).toHaveTextContent('Single bump, balanced damper, 25 N/mm')
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })

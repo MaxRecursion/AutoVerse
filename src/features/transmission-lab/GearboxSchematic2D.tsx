@@ -102,9 +102,9 @@ function Drawing({ className }: { className?: string }) {
           </text>
         ))}
 
-      <g className="fill-steel-400 font-mono text-[13px] uppercase tracking-wider" pointerEvents="none">
+      <g className="fill-steel-400 text-[14px]" pointerEvents="none">
         <text x={-300} y={layout.axes.main - 112}>
-          Engine · clutch
+          Engine and clutch
         </text>
         <text x={-160} y={layout.axes.main - 98}>
           Mainshaft
@@ -124,7 +124,7 @@ function Drawing({ className }: { className?: string }) {
   )
 }
 
-function Numbers({ compact }: { compact?: boolean }) {
+function Numbers() {
   const p = useTransmissionParams()
   const d = useDriveState()
   const rows: [string, string][] = [
@@ -134,7 +134,7 @@ function Numbers({ compact }: { compact?: boolean }) {
     ['Road speed', formatRoadSpeed(d.roadSpeedKmh)],
   ]
   return (
-    <dl className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono tabular-nums', compact ? 'text-[11px]' : 'text-xs')} data-testid="schematic-numbers">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs tabular-nums" data-testid="schematic-numbers">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-steel-400">{k}</dt>
@@ -162,7 +162,7 @@ export function GearboxSchematic2D({ variant = 'panel' }: GearboxSchematic2DProp
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 pb-44 pt-40 sm:pt-12 lg:pb-36">
         <Drawing className="min-h-0 w-full max-w-[640px] flex-1" />
         <p className="annotation text-center tabular-nums text-steel-300" data-testid="schematic-caption">
-          {d.ratio === null ? 'Neutral · no gear locked to the mainshaft' : `${trainExpression(d.gear)} = ${formatRatio(d.ratio)}`}
+          {d.ratio === null ? 'Neutral: no gear locked to the mainshaft' : `${trainExpression(d.gear)} = ${formatRatio(d.ratio)}`}
         </p>
         <p className="sr-only" aria-live="polite">
           {describeDrive(d)}
@@ -173,19 +173,14 @@ export function GearboxSchematic2D({ variant = 'panel' }: GearboxSchematic2DProp
   return (
     <div className="flex flex-col gap-4">
       <figure className="flex flex-col gap-2">
-        <figcaption className="flex items-baseline justify-between gap-2">
-          <span className="eyebrow">Side-view schematic</span>
-          <span className="annotation text-steel-400">bar height = pitch diameter</span>
-        </figcaption>
-        <div className="rounded-lg border border-line/[0.06] bg-graphite-950 bg-blueprint p-2">
+        <div className="rounded-lg bg-graphite-950 p-2">
           <Drawing className="h-auto w-full" />
         </div>
+        <figcaption className="text-xs leading-relaxed text-steel-400">
+          Side view. Each bar is as tall as its gear and carries its tooth count. The dashed bar is the reverse idler. Select a bar to find that part in the Parts tab.
+        </figcaption>
       </figure>
       <Numbers />
-      <p className="text-xs leading-relaxed text-steel-400">
-        Each gear is drawn as a bar as tall as its pitch diameter, so the two gears of a pair meet where their teeth mesh. Numbers are tooth counts. The reverse idler sits in front of the
-        other gears (dashed); it only meshes when it slides under the mainshaft reverse gear. Select a bar to find that part in the Parts tab.
-      </p>
     </div>
   )
 }

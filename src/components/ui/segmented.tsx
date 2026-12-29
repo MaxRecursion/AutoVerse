@@ -56,7 +56,7 @@ export function Segmented<T extends string>({ value, onValueChange, options, siz
             value={o.value}
             aria-label={o.ariaLabel}
             className={cn(
-              'relative hit-area inline-flex items-center justify-center rounded-md px-3 text-xs font-medium whitespace-nowrap text-steel-300 outline-none transition-colors hover:text-paper focus-visible:ring-2 focus-visible:ring-cyan',
+              'relative hit-area inline-flex items-center justify-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-steel-300 outline-none transition-colors hover:text-paper focus-visible:ring-2 focus-visible:ring-cyan',
               size === 'sm' ? 'h-8' : 'h-9',
               TONE[tone].text,
             )}

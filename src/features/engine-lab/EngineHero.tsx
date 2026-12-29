@@ -48,7 +48,6 @@ export default function EngineHero({ className }: { className?: string }) {
           target={ENGINE_CAMERA.target}
           floorY={ENGINE_CAMERA.floorY}
           controls="none"
-          loadingLabel="Starting the engine…"
         >
           <EngineScene tier={tier} sway={!reduced} />
         </SceneCanvas>
@@ -78,7 +77,7 @@ function HeroChrome() {
         >
           {playing ? <Pause /> : <Play />}
         </Button>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-amber" aria-live="off" data-testid="hero-stroke">
+        <span className="text-sm font-medium text-paper" aria-live="off" data-testid="hero-stroke">
           {cueLabel}
         </span>
       </div>
@@ -90,7 +89,7 @@ function HeroChrome() {
           </Link>
         </div>
       ) : (
-        <p className="annotation rounded bg-graphite-950/60 px-2 py-1 text-steel-400">Tap a part to highlight it</p>
+        <p className="rounded bg-graphite-950/60 px-2 py-1 text-xs text-steel-300">Select a part to highlight it</p>
       )}
     </div>
   )

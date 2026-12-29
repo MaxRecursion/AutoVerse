@@ -76,7 +76,6 @@ function ExplorerCanvas({ tier, forceModel, compact }: { tier: QualityTier; forc
       {initial && (
         <SceneCanvas
           label={SCENE_LABEL}
-          loadingLabel="Preparing the 3D car…"
           ready={ready}
           fallback={<ExplorerFallback />}
           cameraPosition={initial.position}
@@ -135,23 +134,21 @@ export function ExplorerView() {
       <div className="mx-auto max-w-[1600px] lg:px-6 lg:pt-4">
         <header className="flex items-center justify-between gap-3 px-4 py-2.5 lg:px-0 lg:pb-3 lg:pt-0">
           <div className="min-w-0">
-            <p className="eyebrow max-lg:hidden">Vehicle explorer</p>
-            <h1 className="truncate font-display text-lg font-semibold text-paper lg:mt-1 lg:text-2xl">Explore the whole car</h1>
+            <h1 className="truncate font-display text-lg font-semibold text-paper lg:text-2xl">Explore the whole car</h1>
           </div>
           <Link
             to="/map"
             className="relative hit-area inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-line/10 px-2.5 text-xs text-steel-300 transition-colors hover:border-cyan/50 hover:text-paper focus-visible:outline-2 focus-visible:outline-cyan"
           >
             <Network aria-hidden className="size-4" />
-            <span className="max-sm:hidden">How the systems connect</span>
-            <span className="sm:hidden">System map</span>
+            System map
           </Link>
         </header>
 
         <div
           className={
             wide
-              ? 'grid h-[calc(100dvh-9rem-env(safe-area-inset-top))] min-h-[560px] grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-3'
+              ? 'grid h-[calc(100dvh-8rem-env(safe-area-inset-top))] min-h-[560px] grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-3'
               : 'flex h-[calc(100dvh-6.75rem-env(safe-area-inset-top))] min-h-[520px] flex-col'
           }
         >

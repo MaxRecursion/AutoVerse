@@ -70,7 +70,7 @@ describe('ProgressPage', () => {
     expect(within(screen.getByRole('table')).getByText('1/2')).toBeInTheDocument()
 
     const path = screen.getByRole('article', { name: 'Fixture path' })
-    expect(within(path).getByText('1 of 2 lessons')).toBeInTheDocument()
+    expect(within(path).getByText('1 of 2 lessons complete')).toBeInTheDocument()
     expect(within(path).getByText(/1 more lesson is planned/)).toBeInTheDocument()
     expect(within(path).getByRole('link', { name: /Continue with Fixture ignition/ })).toHaveAttribute('href', '/topics/fixture-ignition')
   })
@@ -84,8 +84,7 @@ describe('ProgressPage', () => {
 
     const path = screen.getByRole('article', { name: 'Fixture path' })
     expect(within(path).getByRole('status')).toHaveTextContent('All available lessons complete')
-    expect(within(path).getByText('You finished 2 lessons in Fixture path.')).toBeInTheDocument()
-    expect(within(path).getByRole('link', { name: /Start next path: Next path/ })).toHaveAttribute('href', '/topics/fixture-outline')
+    expect(within(path).getByRole('link', { name: /Start next course: Next path/ })).toHaveAttribute('href', '/topics/fixture-outline')
   })
 
   it('removes a bookmark and clears everything at once, each with an Undo toast instead of a confirm step', async () => {

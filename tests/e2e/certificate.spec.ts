@@ -81,9 +81,9 @@ test.describe('certificate', () => {
   test('is not awarded one lesson short, and says what is left', async ({ page }) => {
     await seedFinishedCourse(page, { except: ['tyres-and-grip'] })
     await open(page, `/certificate/${COURSE}`)
-    await expect(page.getByText('Not earned yet')).toBeVisible()
+    await expect(page.getByText('Certificate not earned yet')).toBeVisible()
     await expect(page.locator('#certificate')).toHaveCount(0)
-    await expect(page.getByText('8 of 9 lessons · 8 of 9 quizzes')).toBeVisible()
+    await expect(page.getByText('8 of 9 lessons, 8 of 9 quizzes')).toBeVisible()
     await expect(page.getByRole('main').getByRole('link', { name: /^Next lesson: Tyres and Grip/ })).toBeVisible()
   })
 

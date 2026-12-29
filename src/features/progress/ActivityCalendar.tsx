@@ -5,8 +5,7 @@
  * read from the local progress record (activity.ts).
  */
 import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
-import { AnimatedNumber } from '@/components/ui/animated-number'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getCourses } from '@/features/certificate/award'
 import { getTopic } from '@/lib/content'
@@ -61,7 +60,7 @@ export function ActivityCalendar() {
   return (
     <div className="panel flex flex-col gap-3 p-3 sm:p-4" data-testid="activity-calendar">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-display text-base text-paper" aria-live="polite">
+        <h3 className="text-base font-medium text-paper" aria-live="polite">
           {monthName.format(new Date(cursor.year, cursor.month, 1))}
         </h3>
         <div className="flex items-center gap-1.5">
@@ -77,28 +76,25 @@ export function ActivityCalendar() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2">
-        <div className="track flex items-center gap-3 rounded-lg border border-line/[0.06] px-3 py-2">
-          <Flame aria-hidden className={cn('size-5', current > 0 ? 'text-amber' : 'text-steel-500')} />
+      {best > 0 && (
+        <dl className="flex gap-8">
           <div>
-            <dt className="text-xs text-steel-400">Current streak</dt>
-            <dd className="font-display text-xl text-paper">
-              <AnimatedNumber value={current} /> <span className="text-sm text-steel-400">{current === 1 ? 'day' : 'days'}</span>
+            <dt className="label">Current streak</dt>
+            <dd className="text-sm tabular-nums text-paper">
+              {current} {current === 1 ? 'day' : 'days'}
             </dd>
           </div>
-        </div>
-        <div className="track flex items-center gap-3 rounded-lg border border-line/[0.06] px-3 py-2">
           <div>
-            <dt className="text-xs text-steel-400">Best streak</dt>
-            <dd className="font-display text-xl text-paper">
-              <AnimatedNumber value={best} /> <span className="text-sm text-steel-400">{best === 1 ? 'day' : 'days'}</span>
+            <dt className="label">Best streak</dt>
+            <dd className="text-sm tabular-nums text-paper">
+              {best} {best === 1 ? 'day' : 'days'}
             </dd>
           </div>
-        </div>
-      </dl>
+        </dl>
+      )}
 
       <div className="mx-auto w-full max-w-sm" data-testid="activity-month">
-        <div aria-hidden className="mb-1.5 grid grid-cols-7 gap-1.5 text-center font-mono text-[11px] uppercase tracking-wider text-steel-500">
+        <div aria-hidden className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-xs text-steel-400">
           {WEEKDAYS.map((d) => (
             <span key={d}>{d}</span>
           ))}
@@ -118,7 +114,7 @@ export function ActivityCalendar() {
                   disabled={!cell.inMonth}
                   onClick={() => setChosen(cell.key)}
                   className={cn(
-                    'relative flex h-9 w-full items-center justify-center rounded-md font-mono text-xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan pointer-coarse:h-11',
+                    'relative flex h-9 w-full items-center justify-center rounded-md text-xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan pointer-coarse:h-11',
                     cell.inMonth ? SHADE[Math.min(items.length, 3)] : 'opacity-25',
                     items.length > 0 ? 'text-paper' : 'text-steel-400',
                     cell.inMonth && 'hover:ring-1 hover:ring-line/30',
@@ -137,28 +133,21 @@ export function ActivityCalendar() {
       <div aria-live="polite" className="min-h-10 border-t border-line/[0.06] pt-3">
         {shown ? (
           <>
-            <p className="eyebrow">{longDay.format(parseKey(shown))}</p>
+            <p className="text-sm font-medium text-paper">{longDay.format(parseKey(shown))}</p>
             {shownItems.length ? (
-              <ul className="mt-2 flex flex-col gap-1 text-sm text-steel-300">
+              <ul className="mt-1 flex flex-col gap-1 text-sm text-steel-300">
                 {shownItems.map((i, n) => (
                   <li key={n}>{i.text}</li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-steel-400">Nothing recorded this day.</p>
+              <p className="mt-1 text-sm text-steel-400">Nothing recorded this day.</p>
             )}
           </>
         ) : (
           <p className="text-sm text-steel-400">Choose a day to see what you did.</p>
         )}
       </div>
-      <details className="text-xs text-steel-500">
-        <summary className="relative hit-area w-fit cursor-pointer py-1 hover:text-paper">What activity includes</summary>
-        <p className="mt-2 leading-relaxed">
-          Built from your progress in this browser. Finished lessons, quizzes, certificates and practised terms are kept with their dates, but only your last 12
-          lesson visits are, so days further back can look quieter than they were.
-        </p>
-      </details>
     </div>
   )
 }

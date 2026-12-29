@@ -36,7 +36,7 @@ function TransmissionReadouts() {
   ]
   return (
     <div className="panel w-fit px-2.5 py-1.5" data-testid="transmission-readouts">
-      <dl className="grid grid-cols-[auto_auto] gap-x-3 font-mono text-[11px] leading-5">
+      <dl className="grid grid-cols-[auto_auto] gap-x-3 text-xs leading-5">
         {rows.map((r) => (
           <div key={r.k} className={r.phone ? 'contents' : 'contents max-sm:hidden'}>
             <dt className={r.phone ? 'text-steel-400' : 'text-steel-400 max-sm:hidden'}>{r.k}</dt>
@@ -46,8 +46,8 @@ function TransmissionReadouts() {
           </div>
         ))}
       </dl>
-      <p className="mt-0.5 whitespace-nowrap font-mono text-[10px] text-steel-400">
-        illustrative<span className="max-sm:hidden"> · 100× slower</span>
+      <p className="mt-0.5 whitespace-nowrap text-xs text-steel-400">
+        Illustrative<span className="max-sm:hidden">, 100× slower</span>
       </p>
       <p className="sr-only">{describeDrive(d)}</p>
     </div>
